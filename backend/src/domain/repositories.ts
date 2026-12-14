@@ -2,6 +2,7 @@ import type { Appointment } from './appointment/Appointment';
 import type {
   AppointmentStatus,
   AppointmentView,
+  AuditRecord,
   Doctor,
   NotificationRecord,
   NotifyPreference,
@@ -81,9 +82,15 @@ export interface AppointmentRepository {
   /** Активні (заплановані або підтверджені) записи лікаря, що перетинають інтервал [from, to). */
   findActiveForDoctor(doctorId: number, from: string, to: string): Appointment[];
   findActiveForPatient(patientId: number, from: string, to: string): Appointment[];
+  findViewById(id: number): AppointmentView | null;
 }
 
 export interface NotificationRepository {
   create(data: Omit<NotificationRecord, 'id' | 'createdAt'>): NotificationRecord;
   findByUser(userId: number, limit?: number): NotificationRecord[];
+}
+
+export interface AuditRepository {
+  create(eventType: string, entityId: number | null, details: unknown): void;
+  findRecent(limit?: number): AuditRecord[];
 }

@@ -121,6 +121,11 @@ export class SqliteAppointmentRepository implements AppointmentRepository {
     return rows.map(toView);
   }
 
+  findViewById(id: number): AppointmentView | null {
+    const row = this.db.connection.prepare(`${VIEW_SELECT} WHERE a.id = ?`).get(id) as AppointmentViewRow | undefined;
+    return row ? toView(row) : null;
+  }
+
   findActiveForDoctor(doctorId: number, from: string, to: string): Appointment[] {
     const rows = this.db.connection
       .prepare(
