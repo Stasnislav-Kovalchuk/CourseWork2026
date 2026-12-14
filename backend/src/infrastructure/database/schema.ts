@@ -1,0 +1,57 @@
+/**
+ * Схема бази даних MedBook (SQLite).
+ * CREATE ... IF NOT EXISTS дозволяє безпечно виконувати її при кожному старті.
+ */
+export const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL CHECK (role IN ('PATIENT', 'DOCTOR', 'ADMIN')),
+  full_name     TEXT NOT NULL,
+  phone         TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS patients (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  birth_date TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS specializations (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS doctors (
+  id                INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id           INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  specialization_id INTEGER NOT NULL REFERENCES specializations(id),
+  bio               TEXT    NOT NULL DEFAULT '',
+  experience_years  INTEGER NOT NULL DEFAULT 0,
+  slot_minutes      INTEGER NOT NULL DEFAULT 30
+);
+
+CREATE TABLE IF NOT EXISTS working_hours (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  doctor_id  INTEGER NOT NULL REFERENCES doctors(id) ON DELETE CASCADE,
+  weekday    INTEGER NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+  start_time TEXT    NOT NULL,
+  end_time   TEXT    NOT NULL,
+  UNIQUE (doctor_id, weekday)
+);
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
+  doctor_id  INTEGER NOT NULL REFERENCES doctors(id),
+  starts_at  TEXT    NOT NULL,
+  ends_at    TEXT    NOT NULL,
+  status     TEXT    NOT NULL DEFAULT 'SCHEDULED',
+  reason     TEXT    NOT NULL DEFAULT '',
+  created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments (doctor_id, starts_at);
+`;
