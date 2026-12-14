@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   role          TEXT NOT NULL CHECK (role IN ('PATIENT', 'DOCTOR', 'ADMIN')),
   full_name     TEXT NOT NULL,
   phone         TEXT,
-  created_at    TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M', 'now', 'localtime'))
 );
 
 CREATE TABLE IF NOT EXISTS patients (
