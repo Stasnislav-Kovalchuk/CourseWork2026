@@ -81,3 +81,11 @@ export interface NotificationRecord {
   status: 'SENT' | 'FAILED';
   createdAt: string;
 }
+
+export interface AuditRecord {
+  id: number;
+  eventType: string;
+  entityId: number | null;
+  details: string;
+  createdAt: string;
+}
