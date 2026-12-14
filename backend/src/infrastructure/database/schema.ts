@@ -44,14 +44,18 @@ CREATE TABLE IF NOT EXISTS working_hours (
 );
 
 CREATE TABLE IF NOT EXISTS appointments (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  patient_id INTEGER NOT NULL REFERENCES patients(id),
-  doctor_id  INTEGER NOT NULL REFERENCES doctors(id),
-  starts_at  TEXT    NOT NULL,
-  ends_at    TEXT    NOT NULL,
-  status     TEXT    NOT NULL DEFAULT 'SCHEDULED',
-  reason     TEXT    NOT NULL DEFAULT '',
-  created_at TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  patient_id    INTEGER NOT NULL REFERENCES patients(id),
+  doctor_id     INTEGER NOT NULL REFERENCES doctors(id),
+  starts_at     TEXT    NOT NULL,
+  ends_at       TEXT    NOT NULL,
+  status        TEXT    NOT NULL DEFAULT 'SCHEDULED'
+                CHECK (status IN ('SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW')),
+  reason        TEXT    NOT NULL DEFAULT '',
+  doctor_notes  TEXT    NOT NULL DEFAULT '',
+  cancel_reason TEXT    NOT NULL DEFAULT '',
+  created_at    TEXT    NOT NULL,
+  updated_at    TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments (doctor_id, starts_at);
 `;
