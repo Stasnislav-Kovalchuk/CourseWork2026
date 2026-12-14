@@ -15,8 +15,9 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS patients (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id    INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  birth_date TEXT NOT NULL
+  user_id           INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  birth_date        TEXT NOT NULL,
+  notify_preference TEXT NOT NULL DEFAULT 'EMAIL' CHECK (notify_preference IN ('EMAIL', 'SMS', 'BOTH'))
 );
 
 CREATE TABLE IF NOT EXISTS specializations (
@@ -58,4 +59,16 @@ CREATE TABLE IF NOT EXISTS appointments (
   updated_at    TEXT    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments (doctor_id, starts_at);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  channel    TEXT NOT NULL CHECK (channel IN ('EMAIL', 'SMS')),
+  recipient  TEXT NOT NULL,
+  subject    TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  status     TEXT NOT NULL CHECK (status IN ('SENT', 'FAILED')),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, created_at);
 `;

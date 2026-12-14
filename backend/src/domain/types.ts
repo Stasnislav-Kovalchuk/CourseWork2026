@@ -2,6 +2,11 @@
 
 export type Role = 'PATIENT' | 'DOCTOR' | 'ADMIN';
 
+export type ChannelType = 'EMAIL' | 'SMS';
+
+/** Як пацієнт хоче отримувати сповіщення. */
+export type NotifyPreference = 'EMAIL' | 'SMS' | 'BOTH';
+
 export type AppointmentStatus = 'SCHEDULED' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
 
 export interface User {
@@ -21,6 +26,7 @@ export interface Patient {
   email: string;
   phone: string | null;
   birthDate: string;
+  notifyPreference: NotifyPreference;
 }
 
 export interface Specialization {
@@ -63,4 +69,15 @@ export interface AppointmentView {
   reason: string;
   doctorNotes: string;
   cancelReason: string;
+}
+
+export interface NotificationRecord {
+  id: number;
+  userId: number;
+  channel: ChannelType;
+  recipient: string;
+  subject: string;
+  body: string;
+  status: 'SENT' | 'FAILED';
+  createdAt: string;
 }
