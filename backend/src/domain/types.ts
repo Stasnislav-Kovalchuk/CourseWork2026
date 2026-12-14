@@ -55,6 +55,13 @@ export interface Doctor {
   workingHours?: WorkingHours[];
 }
 
+/** Один слот у розкладі лікаря. available = вільний і ще не минув. */
+export interface Slot {
+  startsAt: string;
+  endsAt: string;
+  available: boolean;
+}
+
 /** Запис для відображення: разом з іменами пацієнта, лікаря і спеціалізацією. */
 export interface AppointmentView {
   id: number;
