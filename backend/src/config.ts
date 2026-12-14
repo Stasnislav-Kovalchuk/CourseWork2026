@@ -4,6 +4,10 @@ import path from 'path';
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   dbFile: process.env.DB_FILE ?? path.resolve(__dirname, '../data/medbook.db'),
+  /** На скільки днів наперед можна записатися. */
+  maxBookingDaysAhead: Number(process.env.MAX_BOOKING_DAYS_AHEAD ?? 60),
+  /** Скільки активних записів пацієнт може мати на один день. */
+  maxAppointmentsPerDay: Number(process.env.MAX_APPOINTMENTS_PER_DAY ?? 3),
   /** SMTP для e-mail. Якщо SMTP_HOST не задано, листи формуються, але не відправляються. */
   smtp: process.env.SMTP_HOST
     ? {
