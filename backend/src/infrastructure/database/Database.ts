@@ -19,6 +19,11 @@ export class Database {
     }
     this.connection = new BetterSqlite3(file);
     this.connection.pragma('foreign_keys = ON');
+    // Вбудовані LOWER() і LIKE у SQLite не враховують регістр лише для латиниці,
+    // тому для пошуку кирилицею реєструємо власну функцію на основі JS toLowerCase().
+    this.connection.function('ulower', { deterministic: true }, (value: unknown) =>
+      value == null ? null : String(value).toLowerCase(),
+    );
     this.connection.exec(SCHEMA_SQL);
   }
 
@@ -27,5 +32,10 @@ export class Database {
       Database.instance = new Database(config.dbFile);
     }
     return Database.instance;
+  }
+
+  /** Виконати кілька запитів однією транзакцією: або всі, або жоден. */
+  transaction<T>(fn: () => T): T {
+    return this.connection.transaction(fn)();
   }
 }
