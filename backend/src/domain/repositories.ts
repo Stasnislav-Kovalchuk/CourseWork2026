@@ -1,5 +1,16 @@
 import type { Appointment } from './appointment/Appointment';
-import type { AppointmentStatus, AppointmentView, Doctor, Patient, Role, Specialization, User, WorkingHours } from './types';
+import type {
+  AppointmentStatus,
+  AppointmentView,
+  Doctor,
+  NotificationRecord,
+  NotifyPreference,
+  Patient,
+  Role,
+  Specialization,
+  User,
+  WorkingHours,
+} from './types';
 
 /**
  * Інтерфейси сховищ даних (Repository).
@@ -25,7 +36,7 @@ export interface PatientRepository {
   findAll(): Patient[];
   findById(id: number): Patient | null;
   findByUserId(userId: number): Patient | null;
-  create(user: NewUser, birthDate: string): Patient;
+  create(user: NewUser, birthDate: string, notifyPreference?: NotifyPreference): Patient;
 }
 
 export interface SpecializationRepository {
@@ -70,4 +81,9 @@ export interface AppointmentRepository {
   /** Активні (заплановані або підтверджені) записи лікаря, що перетинають інтервал [from, to). */
   findActiveForDoctor(doctorId: number, from: string, to: string): Appointment[];
   findActiveForPatient(patientId: number, from: string, to: string): Appointment[];
+}
+
+export interface NotificationRepository {
+  create(data: Omit<NotificationRecord, 'id' | 'createdAt'>): NotificationRecord;
+  findByUser(userId: number, limit?: number): NotificationRecord[];
 }

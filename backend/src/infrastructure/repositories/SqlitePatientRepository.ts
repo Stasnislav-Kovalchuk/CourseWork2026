@@ -1,5 +1,5 @@
 import type { NewUser, PatientRepository } from '../../domain/repositories';
-import type { Patient } from '../../domain/types';
+import type { NotifyPreference, Patient } from '../../domain/types';
 import { Database } from '../database/Database';
 import { SqliteUserRepository } from './SqliteUserRepository';
 
@@ -10,6 +10,7 @@ interface PatientRow {
   email: string;
   phone: string | null;
   birth_date: string;
+  notify_preference: NotifyPreference;
 }
 
 const toPatient = (r: PatientRow): Patient => ({
@@ -19,10 +20,11 @@ const toPatient = (r: PatientRow): Patient => ({
   email: r.email,
   phone: r.phone,
   birthDate: r.birth_date,
+  notifyPreference: r.notify_preference,
 });
 
 const BASE_SELECT = `
-  SELECT p.id, p.user_id, u.full_name, u.email, u.phone, p.birth_date
+  SELECT p.id, p.user_id, u.full_name, u.email, u.phone, p.birth_date, p.notify_preference
   FROM patients p JOIN users u ON u.id = p.user_id`;
 
 export class SqlitePatientRepository implements PatientRepository {
@@ -47,12 +49,12 @@ export class SqlitePatientRepository implements PatientRepository {
   }
 
   /** Створює користувача і пацієнта в одній транзакції: або обидва записи, або жодного. */
-  create(user: NewUser, birthDate: string): Patient {
+  create(user: NewUser, birthDate: string, notifyPreference: NotifyPreference = 'EMAIL'): Patient {
     return this.db.transaction(() => {
       const created = this.users.create(user);
       const result = this.db.connection
-        .prepare('INSERT INTO patients (user_id, birth_date) VALUES (?, ?)')
-        .run(created.id, birthDate);
+        .prepare('INSERT INTO patients (user_id, birth_date, notify_preference) VALUES (?, ?, ?)')
+        .run(created.id, birthDate, notifyPreference);
       return this.findById(Number(result.lastInsertRowid))!;
     });
   }
