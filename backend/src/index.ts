@@ -1,8 +1,11 @@
-import { Database } from './infrastructure/database/Database';
+import { createApp } from './app';
+import { config } from './config';
+import { createContainer } from './container';
 
-const db = Database.getInstance();
-const tables = db.connection
-  .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
-  .all() as { name: string }[];
+const container = createContainer();
+container.services.reminders.start();
 
-console.log('База даних готова. Таблиці:', tables.map((t) => t.name).join(', '));
+createApp(container).listen(config.port, () => {
+  console.log(`MedBook API: http://localhost:${config.port}/api`);
+  console.log(`База даних: ${config.dbFile}`);
+});
