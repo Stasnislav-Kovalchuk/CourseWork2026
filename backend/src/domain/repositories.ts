@@ -31,6 +31,7 @@ export interface UserRepository {
   findById(id: number): User | null;
   findByEmail(email: string): User | null;
   create(data: NewUser): User;
+  update(id: number, data: Partial<Pick<User, 'fullName' | 'phone' | 'passwordHash'>>): void;
 }
 
 export interface PatientRepository {
@@ -44,11 +45,14 @@ export interface SpecializationRepository {
   findAll(): Specialization[];
   findById(id: number): Specialization | null;
   create(name: string, description: string): Specialization;
+  update(id: number, name: string, description: string): void;
 }
 
 export interface DoctorFilter {
   specializationId?: number;
   search?: string;
+  /** Показати й неактивних лікарів (для адміністратора). */
+  includeInactive?: boolean;
 }
 
 export interface DoctorData {
@@ -56,6 +60,7 @@ export interface DoctorData {
   bio: string;
   experienceYears: number;
   slotMinutes: number;
+  isActive: boolean;
 }
 
 export interface DoctorRepository {
@@ -63,6 +68,7 @@ export interface DoctorRepository {
   findById(id: number): Doctor | null;
   findByUserId(userId: number): Doctor | null;
   create(user: NewUser, data: DoctorData): Doctor;
+  update(id: number, data: Partial<DoctorData> & { fullName?: string; phone?: string | null }): void;
   getWorkingHours(doctorId: number): WorkingHours[];
   setWorkingHours(doctorId: number, hours: WorkingHours[]): void;
 }

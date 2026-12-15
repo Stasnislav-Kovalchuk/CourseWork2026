@@ -24,4 +24,10 @@ export class SqliteSpecializationRepository implements SpecializationRepository 
       .run(name.trim(), description.trim());
     return this.findById(Number(result.lastInsertRowid))!;
   }
+
+  update(id: number, name: string, description: string): void {
+    this.db.connection
+      .prepare('UPDATE specializations SET name = ?, description = ? WHERE id = ?')
+      .run(name.trim(), description.trim(), id);
+  }
 }

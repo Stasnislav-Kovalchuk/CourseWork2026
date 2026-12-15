@@ -51,7 +51,7 @@ export abstract class BookingValidator {
   protected abstract check(context: BookingContext): void;
 }
 
-/** 1. Пацієнт і лікар існують. */
+/** 1. Пацієнт і лікар існують, лікар приймає пацієнтів. */
 export class ParticipantsValidator extends BookingValidator {
   constructor(
     private readonly doctors: DoctorRepository,
@@ -65,6 +65,7 @@ export class ParticipantsValidator extends BookingValidator {
     if (!patient) throw new NotFoundError('Пацієнта');
     const doctor = this.doctors.findById(ctx.request.doctorId);
     if (!doctor) throw new NotFoundError('Лікаря');
+    if (!doctor.isActive) throw new DomainError('Лікар тимчасово не приймає пацієнтів');
     ctx.patient = patient;
     ctx.doctor = doctor;
   }

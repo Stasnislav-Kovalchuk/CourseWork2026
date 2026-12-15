@@ -52,6 +52,8 @@ export interface Doctor {
   bio: string;
   experienceYears: number;
   slotMinutes: number;
+  /** Неактивний лікар не показується в каталозі й не приймає нових записів, але його історія лишається. */
+  isActive: boolean;
   workingHours?: WorkingHours[];
 }
 

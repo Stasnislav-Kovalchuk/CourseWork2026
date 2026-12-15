@@ -32,7 +32,8 @@ CREATE TABLE IF NOT EXISTS doctors (
   specialization_id INTEGER NOT NULL REFERENCES specializations(id),
   bio               TEXT    NOT NULL DEFAULT '',
   experience_years  INTEGER NOT NULL DEFAULT 0,
-  slot_minutes      INTEGER NOT NULL DEFAULT 30
+  slot_minutes      INTEGER NOT NULL DEFAULT 30 CHECK (slot_minutes BETWEEN 10 AND 120),
+  is_active         INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS working_hours (

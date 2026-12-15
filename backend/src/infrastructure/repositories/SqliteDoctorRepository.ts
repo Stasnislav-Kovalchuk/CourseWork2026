@@ -14,6 +14,7 @@ interface DoctorRow {
   bio: string;
   experience_years: number;
   slot_minutes: number;
+  is_active: number;
 }
 
 const toDoctor = (r: DoctorRow): Doctor => ({
@@ -27,11 +28,12 @@ const toDoctor = (r: DoctorRow): Doctor => ({
   bio: r.bio,
   experienceYears: r.experience_years,
   slotMinutes: r.slot_minutes,
+  isActive: r.is_active === 1,
 });
 
 const BASE_SELECT = `
   SELECT d.id, d.user_id, u.full_name, u.email, u.phone, d.specialization_id,
-         s.name AS specialization_name, d.bio, d.experience_years, d.slot_minutes
+         s.name AS specialization_name, d.bio, d.experience_years, d.slot_minutes, d.is_active
   FROM doctors d
   JOIN users u ON u.id = d.user_id
   JOIN specializations s ON s.id = d.specialization_id`;
@@ -49,11 +51,13 @@ export class SqliteDoctorRepository implements DoctorRepository {
         `${BASE_SELECT}
          WHERE (@spec IS NULL OR d.specialization_id = @spec)
            AND (@search IS NULL OR ulower(u.full_name) LIKE @search OR ulower(s.name) LIKE @search)
+           AND (@all = 1 OR d.is_active = 1)
          ORDER BY u.full_name`,
       )
       .all({
         spec: filter.specializationId ?? null,
         search: filter.search?.trim() ? `%${filter.search.trim().toLowerCase()}%` : null,
+        all: filter.includeInactive ? 1 : 0,
       }) as DoctorRow[];
     return rows.map(toDoctor);
   }
@@ -73,11 +77,33 @@ export class SqliteDoctorRepository implements DoctorRepository {
       const created = this.users.create(user);
       const result = this.db.connection
         .prepare(
-          `INSERT INTO doctors (user_id, specialization_id, bio, experience_years, slot_minutes)
-           VALUES (@userId, @specializationId, @bio, @experienceYears, @slotMinutes)`,
+          `INSERT INTO doctors (user_id, specialization_id, bio, experience_years, slot_minutes, is_active)
+           VALUES (@userId, @specializationId, @bio, @experienceYears, @slotMinutes, @isActive)`,
         )
-        .run({ ...data, userId: created.id });
+        .run({ ...data, userId: created.id, isActive: data.isActive ? 1 : 0 });
       return this.findById(Number(result.lastInsertRowid))!;
+    });
+  }
+
+  update(id: number, data: Partial<DoctorData> & { fullName?: string; phone?: string | null }): void {
+    const doctor = this.findById(id);
+    if (!doctor) return;
+    this.db.transaction(() => {
+      this.users.update(doctor.userId, { fullName: data.fullName, phone: data.phone });
+      this.db.connection
+        .prepare(
+          `UPDATE doctors SET specialization_id = @specializationId, bio = @bio, experience_years = @experienceYears,
+                  slot_minutes = @slotMinutes, is_active = @isActive
+           WHERE id = @id`,
+        )
+        .run({
+          id,
+          specializationId: data.specializationId ?? doctor.specializationId,
+          bio: data.bio ?? doctor.bio,
+          experienceYears: data.experienceYears ?? doctor.experienceYears,
+          slotMinutes: data.slotMinutes ?? doctor.slotMinutes,
+          isActive: (data.isActive ?? doctor.isActive) ? 1 : 0,
+        });
     });
   }
 
