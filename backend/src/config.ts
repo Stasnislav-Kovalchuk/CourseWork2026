@@ -8,6 +8,10 @@ export const config = {
   maxBookingDaysAhead: Number(process.env.MAX_BOOKING_DAYS_AHEAD ?? 60),
   /** Скільки активних записів пацієнт може мати на один день. */
   maxAppointmentsPerDay: Number(process.env.MAX_APPOINTMENTS_PER_DAY ?? 3),
+  /** За скільки годин до прийому надсилати нагадування. */
+  reminderHoursBefore: Number(process.env.REMINDER_HOURS_BEFORE ?? 24),
+  /** Як часто перевіряти, чи є нагадування до відправлення (мс). */
+  reminderIntervalMs: Number(process.env.REMINDER_INTERVAL_MS ?? 60_000),
   /** SMTP для e-mail. Якщо SMTP_HOST не задано, листи формуються, але не відправляються. */
   smtp: process.env.SMTP_HOST
     ? {

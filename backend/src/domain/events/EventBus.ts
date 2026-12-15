@@ -13,7 +13,8 @@ export type DomainEventType =
   | 'APPOINTMENT_CONFIRMED'
   | 'APPOINTMENT_CANCELLED'
   | 'APPOINTMENT_COMPLETED'
-  | 'APPOINTMENT_NO_SHOW';
+  | 'APPOINTMENT_NO_SHOW'
+  | 'APPOINTMENT_REMINDER_SENT';
 
 export interface DomainEvent {
   type: DomainEventType;
