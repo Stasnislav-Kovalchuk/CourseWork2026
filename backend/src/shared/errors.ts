@@ -28,3 +28,9 @@ export class NotFoundError extends AppError {
     super(`${what} не знайдено`, 404, 'NOT_FOUND');
   }
 }
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'Недостатньо прав для цієї дії') {
+    super(message, 403, 'FORBIDDEN');
+  }
+}
