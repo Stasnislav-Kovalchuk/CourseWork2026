@@ -12,6 +12,7 @@ export interface AppointmentProps {
   reason: string;
   doctorNotes: string;
   cancelReason: string;
+  reminderSent: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -56,6 +57,9 @@ export class Appointment {
   get cancelReason(): string {
     return this.props.cancelReason;
   }
+  get reminderSent(): boolean {
+    return this.props.reminderSent;
+  }
 
   isActive(): boolean {
     return this.state.isActive();
@@ -91,6 +95,10 @@ export class Appointment {
 
   setNotes(notes: string): void {
     this.props.doctorNotes = notes;
+    this.touch();
+  }
+  markReminderSent(): void {
+    this.props.reminderSent = true;
     this.touch();
   }
   assignId(id: number): void {

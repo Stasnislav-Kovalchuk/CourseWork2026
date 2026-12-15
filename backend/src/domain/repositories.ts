@@ -83,6 +83,7 @@ export interface AppointmentRepository {
   findActiveForDoctor(doctorId: number, from: string, to: string): Appointment[];
   findActiveForPatient(patientId: number, from: string, to: string): Appointment[];
   findViewById(id: number): AppointmentView | null;
+  findDueForReminder(from: string, to: string): Appointment[];
 }
 
 export interface NotificationRepository {
