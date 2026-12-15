@@ -60,6 +60,7 @@ export class AppointmentBuilder {
       reason: this.reason,
       doctorNotes: '',
       cancelReason: '',
+      reminderSent: false,
       createdAt: now,
       updatedAt: now,
     });

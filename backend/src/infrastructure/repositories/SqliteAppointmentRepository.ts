@@ -13,6 +13,7 @@ interface AppointmentRow {
   reason: string;
   doctor_notes: string;
   cancel_reason: string;
+  reminder_sent: number;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +38,7 @@ const toEntity = (r: AppointmentRow): Appointment =>
     reason: r.reason,
     doctorNotes: r.doctor_notes,
     cancelReason: r.cancel_reason,
+    reminderSent: r.reminder_sent === 1,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   });
@@ -77,14 +79,16 @@ export class SqliteAppointmentRepository implements AppointmentRepository {
 
   /** Новий запис (id = null) вставляється, існуючий оновлюється. */
   save(appointment: Appointment): Appointment {
-    const p = appointment.toProps();
+    const props = appointment.toProps();
+    // SQLite не має типу boolean, тому зберігаємо 0/1.
+    const p = { ...props, reminderSent: props.reminderSent ? 1 : 0 };
     if (p.id === null) {
       const result = this.db.connection
         .prepare(
           `INSERT INTO appointments (patient_id, doctor_id, starts_at, ends_at, status, reason,
-                                     doctor_notes, cancel_reason, created_at, updated_at)
+                                     doctor_notes, cancel_reason, reminder_sent, created_at, updated_at)
            VALUES (@patientId, @doctorId, @startsAt, @endsAt, @status, @reason,
-                   @doctorNotes, @cancelReason, @createdAt, @updatedAt)`,
+                   @doctorNotes, @cancelReason, @reminderSent, @createdAt, @updatedAt)`,
         )
         .run(p);
       appointment.assignId(Number(result.lastInsertRowid));
@@ -92,7 +96,7 @@ export class SqliteAppointmentRepository implements AppointmentRepository {
       this.db.connection
         .prepare(
           `UPDATE appointments SET status = @status, reason = @reason, doctor_notes = @doctorNotes,
-                  cancel_reason = @cancelReason, updated_at = @updatedAt
+                  cancel_reason = @cancelReason, reminder_sent = @reminderSent, updated_at = @updatedAt
            WHERE id = @id`,
         )
         .run(p);
@@ -145,6 +149,18 @@ export class SqliteAppointmentRepository implements AppointmentRepository {
          ORDER BY starts_at`,
       )
       .all(patientId, to, from) as AppointmentRow[];
+    return rows.map(toEntity);
+  }
+
+  /** Активні записи, що починаються в [from, to] і яким ще не надсилали нагадування. */
+  findDueForReminder(from: string, to: string): Appointment[] {
+    const rows = this.db.connection
+      .prepare(
+        `SELECT * FROM appointments
+         WHERE status IN ${ACTIVE_STATUSES} AND reminder_sent = 0 AND starts_at >= ? AND starts_at <= ?
+         ORDER BY starts_at`,
+      )
+      .all(from, to) as AppointmentRow[];
     return rows.map(toEntity);
   }
 }

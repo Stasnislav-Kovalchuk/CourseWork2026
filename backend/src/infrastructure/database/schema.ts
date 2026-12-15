@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS appointments (
   reason        TEXT    NOT NULL DEFAULT '',
   doctor_notes  TEXT    NOT NULL DEFAULT '',
   cancel_reason TEXT    NOT NULL DEFAULT '',
+  reminder_sent INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT    NOT NULL,
   updated_at    TEXT    NOT NULL
 );
