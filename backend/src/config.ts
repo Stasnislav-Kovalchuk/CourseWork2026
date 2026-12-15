@@ -3,6 +3,9 @@ import path from 'path';
 /** Налаштування застосунку: беруться зі змінних середовища або мають значення за замовчуванням. */
 export const config = {
   port: Number(process.env.PORT ?? 4000),
+  /** Секрет для підпису JWT. У продакшені обов'язково задати через змінну середовища. */
+  jwtSecret: process.env.JWT_SECRET ?? 'medbook-dev-secret-change-me',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   dbFile: process.env.DB_FILE ?? path.resolve(__dirname, '../data/medbook.db'),
   /** На скільки днів наперед можна записатися. */
   maxBookingDaysAhead: Number(process.env.MAX_BOOKING_DAYS_AHEAD ?? 60),

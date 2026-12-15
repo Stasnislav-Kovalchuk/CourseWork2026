@@ -29,6 +29,12 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class UnauthorizedError extends AppError {
+  constructor(message = 'Потрібна автентифікація') {
+    super(message, 401, 'UNAUTHORIZED');
+  }
+}
+
 export class ForbiddenError extends AppError {
   constructor(message = 'Недостатньо прав для цієї дії') {
     super(message, 403, 'FORBIDDEN');
