@@ -56,6 +56,13 @@ function ensureStarted(appointment: Appointment, action: string): void {
   }
 }
 
+/** Скасувати можна лише прийом, який ще не почався. Минулий закривається як «Завершено» або «Неявка». */
+function ensureNotStarted(appointment: Appointment): void {
+  if (appointment.startsAt <= nowLocal()) {
+    throw new DomainError('Неможливо скасувати прийом, який уже розпочався або минув');
+  }
+}
+
 export class ScheduledState extends AppointmentState {
   readonly status = 'SCHEDULED' as const;
 
@@ -68,6 +75,7 @@ export class ScheduledState extends AppointmentState {
   }
 
   cancel(appointment: Appointment, reason: string): void {
+    ensureNotStarted(appointment);
     appointment.setCancelReason(reason);
     appointment.transitionTo(new CancelledState());
   }
@@ -91,6 +99,7 @@ export class ConfirmedState extends AppointmentState {
   }
 
   cancel(appointment: Appointment, reason: string): void {
+    ensureNotStarted(appointment);
     appointment.setCancelReason(reason);
     appointment.transitionTo(new CancelledState());
   }
