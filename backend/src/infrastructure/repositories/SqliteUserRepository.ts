@@ -46,4 +46,18 @@ export class SqliteUserRepository implements UserRepository {
       .run({ ...data, email: data.email.trim().toLowerCase() });
     return this.findById(Number(result.lastInsertRowid))!;
   }
+
+  /** Оновлює лише передані поля. */
+  update(id: number, data: Partial<Pick<User, 'fullName' | 'phone' | 'passwordHash'>>): void {
+    const current = this.findById(id);
+    if (!current) return;
+    this.db.connection
+      .prepare('UPDATE users SET full_name = ?, phone = ?, password_hash = ? WHERE id = ?')
+      .run(
+        data.fullName?.trim() || current.fullName,
+        data.phone !== undefined ? data.phone : current.phone,
+        data.passwordHash ?? current.passwordHash,
+        id,
+      );
+  }
 }

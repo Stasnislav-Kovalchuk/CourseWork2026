@@ -17,7 +17,7 @@ export class SlotService {
     const doctor = this.doctors.findById(doctorId);
     if (!doctor) throw new NotFoundError('Лікаря');
     const hours = this.doctors.getWorkingHours(doctorId).find((h) => h.weekday === weekdayOf(`${date}T00:00`));
-    if (!hours) return []; // лікар у цей день не працює
+    if (!hours || !doctor.isActive) return []; // лікар у цей день не працює або більше не приймає
 
     const busy = this.appointments.findActiveForDoctor(doctorId, `${date}T00:00`, `${addDays(date, 1)}T00:00`);
     const now = nowLocal();
