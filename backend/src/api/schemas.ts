@@ -19,6 +19,13 @@ export const registerSchema = z.object({
   notifyPreference: notifyPreference.optional(),
 });
 
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(3, 'вкажіть ПІБ').optional(),
+  phone: phone.optional(),
+  birthDate: date.optional(),
+  notifyPreference: notifyPreference.optional(),
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'вкажіть e-mail'),
   password: z.string().min(1, 'вкажіть пароль'),
