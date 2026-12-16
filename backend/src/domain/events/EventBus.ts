@@ -59,6 +59,11 @@ export class EventBus {
    * Повідомити всіх підписників. Помилка одного з них не зупиняє інших
    * і не скасовує вже збережену операцію.
    */
+  /** Прибрати всіх підписників. */
+  clear(): void {
+    this.observers.clear();
+  }
+
   async publish(event: DomainEvent): Promise<void> {
     const targets = [...(this.observers.get(event.type) ?? []), ...(this.observers.get('*') ?? [])];
     await Promise.all(
