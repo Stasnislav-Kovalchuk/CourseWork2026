@@ -54,7 +54,7 @@ export function createContainer(db: Database = Database.getInstance()) {
   );
 
   const auth = new AuthService(users, patients, doctors, events);
-  const clinicAdmin = new ClinicAdminService(users, doctors, specializations);
+  const clinicAdmin = new ClinicAdminService(users, doctors, specializations, appointments);
   const reminders = new ReminderService(appointments, patients, notifications, events);
   const reports = new ReportFactory(db);
   const dashboard = new DashboardService(db);
