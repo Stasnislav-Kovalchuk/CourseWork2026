@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import type { Container } from './container';
 import { errorHandler } from './api/http';
+import { appointmentRoutes } from './api/routes/appointments.routes';
 import { authRoutes } from './api/routes/auth.routes';
 import { catalogRoutes } from './api/routes/catalog.routes';
 
@@ -16,6 +17,7 @@ export function createApp(container: Container): Express {
   });
   app.use('/api/auth', authRoutes(container));
   app.use('/api', catalogRoutes(container));
+  app.use('/api/appointments', appointmentRoutes(container));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Ресурс API не знайдено' } });
