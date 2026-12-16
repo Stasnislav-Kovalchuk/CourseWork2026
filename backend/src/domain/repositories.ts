@@ -25,6 +25,8 @@ export interface NewUser {
   role: Role;
   fullName: string;
   phone: string | null;
+  /** Дата реєстрації. Якщо не задана, береться поточний час (задається лише для демо-даних). */
+  createdAt?: string;
 }
 
 export interface UserRepository {

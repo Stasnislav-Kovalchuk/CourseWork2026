@@ -1,5 +1,6 @@
 import type { NewUser, UserRepository } from '../../domain/repositories';
 import type { Role, User } from '../../domain/types';
+import { nowLocal } from '../../shared/time';
 import { Database } from '../database/Database';
 
 interface UserRow {
@@ -40,10 +41,10 @@ export class SqliteUserRepository implements UserRepository {
   create(data: NewUser): User {
     const result = this.db.connection
       .prepare(
-        `INSERT INTO users (email, password_hash, role, full_name, phone)
-         VALUES (@email, @passwordHash, @role, @fullName, @phone)`,
+        `INSERT INTO users (email, password_hash, role, full_name, phone, created_at)
+         VALUES (@email, @passwordHash, @role, @fullName, @phone, @createdAt)`,
       )
-      .run({ ...data, email: data.email.trim().toLowerCase() });
+      .run({ ...data, email: data.email.trim().toLowerCase(), createdAt: data.createdAt ?? nowLocal() });
     return this.findById(Number(result.lastInsertRowid))!;
   }
 
