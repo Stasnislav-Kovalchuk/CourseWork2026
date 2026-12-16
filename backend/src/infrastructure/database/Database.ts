@@ -34,6 +34,13 @@ export class Database {
     return Database.instance;
   }
 
+  /** Лише для тестів: закрити поточне з'єднання і відкрити нове (зазвичай ':memory:'). */
+  static resetInstance(file: string): Database {
+    Database.instance?.connection.close();
+    Database.instance = new Database(file);
+    return Database.instance;
+  }
+
   /** Виконати кілька запитів однією транзакцією: або всі, або жоден. */
   transaction<T>(fn: () => T): T {
     return this.connection.transaction(fn)();
