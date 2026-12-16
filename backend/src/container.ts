@@ -59,7 +59,10 @@ export function createContainer(db: Database = Database.getInstance()) {
   const reports = new ReportFactory(db);
   const dashboard = new DashboardService(db);
 
-  // Спостерігачі (Observer): журнал бачить усі події, пацієнт отримує повідомлення про свої
+  // Спостерігачі (Observer): журнал бачить усі події, пацієнт отримує повідомлення про свої.
+  // Шина спільна на весь процес, тому спершу прибираємо підписників попереднього контейнера,
+  // інакше кожен новий контейнер додавав би ще одну копію спостерігачів.
+  events.clear();
   events.subscribe('*', new AuditLogObserver(audit));
   const patientObserver = new PatientNotificationObserver(appointments, patients, notifications);
   for (const type of [
