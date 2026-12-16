@@ -26,4 +26,15 @@ export class SqliteNotificationRepository implements NotificationRepository {
       .prepare(`${SELECT} WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`)
       .all(userId, limit) as NotificationRecord[];
   }
+
+  findRecent(limit = 200): (NotificationRecord & { userName: string })[] {
+    return this.db.connection
+      .prepare(
+        `SELECT n.id, n.user_id AS userId, n.channel, n.recipient, n.subject, n.body, n.status,
+                n.created_at AS createdAt, u.full_name AS userName
+         FROM notifications n JOIN users u ON u.id = n.user_id
+         ORDER BY n.created_at DESC, n.id DESC LIMIT ?`,
+      )
+      .all(limit) as (NotificationRecord & { userName: string })[];
+  }
 }

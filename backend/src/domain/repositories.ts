@@ -103,6 +103,8 @@ export interface AppointmentRepository {
 export interface NotificationRepository {
   create(data: Omit<NotificationRecord, 'id' | 'createdAt'>): NotificationRecord;
   findByUser(userId: number, limit?: number): NotificationRecord[];
+  /** Останні сповіщення всіх користувачів (для адміністратора). */
+  findRecent(limit?: number): (NotificationRecord & { userName: string })[];
 }
 
 export interface AuditRepository {

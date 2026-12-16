@@ -13,6 +13,7 @@ import { BookingFacade } from './services/booking/BookingFacade';
 import { SlotService } from './services/booking/SlotService';
 import { buildBookingChain } from './services/booking/validators';
 import { ClinicAdminService } from './services/ClinicAdminService';
+import { DashboardService } from './services/DashboardService';
 import { NotificationService } from './services/NotificationService';
 import { AuditLogObserver, PatientNotificationObserver } from './services/observers';
 import { ReminderService } from './services/ReminderService';
@@ -56,6 +57,7 @@ export function createContainer(db: Database = Database.getInstance()) {
   const clinicAdmin = new ClinicAdminService(users, doctors, specializations);
   const reminders = new ReminderService(appointments, patients, notifications, events);
   const reports = new ReportFactory(db);
+  const dashboard = new DashboardService(db);
 
   // Спостерігачі (Observer): журнал бачить усі події, пацієнт отримує повідомлення про свої
   events.subscribe('*', new AuditLogObserver(audit));
@@ -74,7 +76,7 @@ export function createContainer(db: Database = Database.getInstance()) {
     db,
     events,
     repositories: { users, patients, doctors, specializations, appointments, notifications: notificationsRepo, audit },
-    services: { auth, booking, clinicAdmin, reminders, reports, notifications },
+    services: { auth, booking, clinicAdmin, reminders, reports, dashboard, notifications },
   };
 }
 
