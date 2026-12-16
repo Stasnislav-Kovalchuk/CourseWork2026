@@ -30,3 +30,23 @@ export const doctorsQuerySchema = z.object({
 });
 
 export const slotsQuerySchema = z.object({ date });
+
+export const bookSchema = z.object({
+  doctorId: z.coerce.number().int().positive(),
+  startsAt: dateTime,
+  reason: z.string().max(500).optional(),
+  /** Лише для адміністратора, який записує пацієнта сам. */
+  patientId: z.coerce.number().int().positive().optional(),
+});
+
+export const cancelSchema = z.object({ reason: z.string().max(300).optional() });
+export const statusSchema = z.object({ action: z.enum(['confirm', 'complete', 'no-show']) });
+export const notesSchema = z.object({ notes: z.string().max(2000) });
+
+export const appointmentQuerySchema = z.object({
+  status: z.enum(['SCHEDULED', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']).optional(),
+  from: z.string().optional(),
+  to: z.string().optional(),
+  doctorId: z.coerce.number().int().positive().optional(),
+  patientId: z.coerce.number().int().positive().optional(),
+});

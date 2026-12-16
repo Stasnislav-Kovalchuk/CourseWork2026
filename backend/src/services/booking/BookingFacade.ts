@@ -35,6 +35,13 @@ export class BookingFacade {
     return this.slots.getSlots(doctorId, date);
   }
 
+  /** Один запис з перевіркою, що користувач має до нього доступ. */
+  getForActor(appointmentId: number, actor: Actor): AppointmentView {
+    const appointment = this.load(appointmentId);
+    this.authorize(appointment, actor, ['PATIENT', 'DOCTOR', 'ADMIN']);
+    return this.appointments.findViewById(appointmentId)!;
+  }
+
   async book(request: BookingRequest, actor: Actor): Promise<AppointmentView> {
     const context: BookingContext = { request };
     this.validationChain.handle(context); // Chain of Responsibility
