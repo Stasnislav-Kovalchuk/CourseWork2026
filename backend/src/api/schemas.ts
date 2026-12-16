@@ -57,3 +57,38 @@ export const appointmentQuerySchema = z.object({
   doctorId: z.coerce.number().int().positive().optional(),
   patientId: z.coerce.number().int().positive().optional(),
 });
+
+export const specializationSchema = z.object({
+  name: z.string().trim().min(2, 'вкажіть назву'),
+  description: z.string().trim().max(500).default(''),
+});
+
+export const workingHoursSchema = z
+  .array(z.object({ weekday: z.number().int().min(0).max(6), startTime: time, endTime: time }))
+  .max(7);
+
+export const doctorCreateSchema = z.object({
+  fullName: z.string().trim().min(3, 'вкажіть ПІБ'),
+  email,
+  password,
+  phone: phone.nullable().optional(),
+  specializationId: z.coerce.number().int().positive(),
+  bio: z.string().max(1000).optional(),
+  experienceYears: z.coerce.number().int().min(0).max(70).optional(),
+  slotMinutes: z.coerce.number().int().min(10).max(120).optional(),
+  isActive: z.boolean().optional(),
+  workingHours: workingHoursSchema.optional(),
+});
+
+/** При редагуванні e-mail не змінюється, а порожній пароль означає «не змінювати». */
+export const doctorUpdateSchema = doctorCreateSchema
+  .omit({ email: true, password: true })
+  .partial()
+  .extend({ password: password.optional().or(z.literal('').transform(() => undefined)) });
+
+export const reportQuerySchema = z.object({
+  from: date.optional(),
+  to: date.optional(),
+  groupBy: z.enum(['day', 'month', 'doctor']).optional(),
+  format: z.enum(['json', 'csv']).optional(),
+});
