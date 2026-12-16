@@ -1,7 +1,7 @@
-import type { DoctorRepository, SpecializationRepository, UserRepository } from '../domain/repositories';
+import type { AppointmentRepository, DoctorRepository, SpecializationRepository, UserRepository } from '../domain/repositories';
 import type { Doctor, Specialization, WorkingHours } from '../domain/types';
-import { AppError, NotFoundError, ValidationError } from '../shared/errors';
-import { timeToMinutes } from '../shared/time';
+import { AppError, DomainError, NotFoundError, ValidationError } from '../shared/errors';
+import { addDays, nowLocal, timeToMinutes } from '../shared/time';
 import { AuthService } from './AuthService';
 
 export interface DoctorInput {
@@ -30,6 +30,7 @@ export class ClinicAdminService {
     private readonly users: UserRepository,
     private readonly doctors: DoctorRepository,
     private readonly specializations: SpecializationRepository,
+    private readonly appointments: AppointmentRepository,
   ) {}
 
   createDoctor(input: DoctorInput): Doctor {
@@ -82,9 +83,15 @@ export class ClinicAdminService {
 
   /**
    * Лікаря не видаляємо, а деактивуємо: його записи й історія прийомів
-   * потрібні пацієнтам і звітам.
+   * потрібні пацієнтам і звітам. Якщо в нього ще є майбутні прийоми,
+   * спершу їх треба скасувати, щоб пацієнти отримали сповіщення.
    */
   deactivateDoctor(id: number): Doctor {
+    const now = nowLocal();
+    const upcoming = this.appointments.findActiveForDoctor(id, now, `${addDays(now.slice(0, 10), 3650)}T00:00`);
+    if (upcoming.length > 0) {
+      throw new DomainError(`Майбутніх записів у лікаря: ${upcoming.length}. Спершу скасуйте їх`);
+    }
     return this.updateDoctor(id, { isActive: false });
   }
 
