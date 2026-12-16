@@ -2,6 +2,8 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import type { Container } from './container';
 import { errorHandler } from './api/http';
+import { authRoutes } from './api/routes/auth.routes';
+import { catalogRoutes } from './api/routes/catalog.routes';
 
 /** Збирає Express-застосунок: REST API під /api. */
 export function createApp(container: Container): Express {
@@ -12,6 +14,8 @@ export function createApp(container: Container): Express {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
+  app.use('/api/auth', authRoutes(container));
+  app.use('/api', catalogRoutes(container));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Ресурс API не знайдено' } });
