@@ -1,4 +1,4 @@
-import type { NewUser, PatientRepository } from '../../domain/repositories';
+import type { NewUser, PatientRepository, PatientUpdate } from '../../domain/repositories';
 import type { NotifyPreference, Patient } from '../../domain/types';
 import { Database } from '../database/Database';
 import { SqliteUserRepository } from './SqliteUserRepository';
@@ -56,6 +56,17 @@ export class SqlitePatientRepository implements PatientRepository {
         .prepare('INSERT INTO patients (user_id, birth_date, notify_preference) VALUES (?, ?, ?)')
         .run(created.id, birthDate, notifyPreference);
       return this.findById(Number(result.lastInsertRowid))!;
+    });
+  }
+
+  update(id: number, data: PatientUpdate): void {
+    const patient = this.findById(id);
+    if (!patient) return;
+    this.db.transaction(() => {
+      this.users.update(patient.userId, { fullName: data.fullName, phone: data.phone });
+      this.db.connection
+        .prepare('UPDATE patients SET birth_date = ?, notify_preference = ? WHERE id = ?')
+        .run(data.birthDate ?? patient.birthDate, data.notifyPreference ?? patient.notifyPreference, id);
     });
   }
 }

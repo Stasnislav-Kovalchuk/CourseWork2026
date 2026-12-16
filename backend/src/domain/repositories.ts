@@ -39,6 +39,14 @@ export interface PatientRepository {
   findById(id: number): Patient | null;
   findByUserId(userId: number): Patient | null;
   create(user: NewUser, birthDate: string, notifyPreference?: NotifyPreference): Patient;
+  update(id: number, data: PatientUpdate): void;
+}
+
+export interface PatientUpdate {
+  fullName?: string;
+  phone?: string | null;
+  birthDate?: string;
+  notifyPreference?: NotifyPreference;
 }
 
 export interface SpecializationRepository {
