@@ -1,0 +1,30 @@
+@startuml state-appointment
+!include _style.iuml
+
+title Діаграма станів запису на прийом (патерн State)
+
+state SCHEDULED : ScheduledState\nзаймає слот лікаря
+state CONFIRMED : ConfirmedState\nзаймає слот лікаря
+state COMPLETED : CompletedState
+state CANCELLED #FFF5F5 : CancelledState\nслот звільняється
+state NO_SHOW : NoShowState
+
+[*] --> SCHEDULED : book()\nпацієнт / реєстратура
+SCHEDULED --> CONFIRMED : confirm()\nлікар / адміністратор
+SCHEDULED --> CANCELLED : cancel(reason)\n[прийом ще не почався]
+CONFIRMED --> CANCELLED : cancel(reason)\n[прийом ще не почався]
+CONFIRMED --> COMPLETED : complete()\n[прийом уже почався]
+CONFIRMED --> NO_SHOW : markNoShow()\n[прийом уже почався]
+COMPLETED --> [*]
+CANCELLED --> [*]
+NO_SHOW --> [*]
+
+note right of SCHEDULED
+  Appointment делегує кожну дію
+  поточному об'єкту стану.
+  Недопустима дія (напр. confirm()
+  для CANCELLED або cancel() після
+  початку прийому) кидає DomainError,
+  який API повертає як HTTP 409.
+end note
+@enduml

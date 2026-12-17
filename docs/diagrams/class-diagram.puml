@@ -1,0 +1,294 @@
+@startuml class-diagram
+!include _style.iuml
+skinparam dpi 130
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam classAttributeIconSize 0
+hide empty members
+
+title Діаграма класів системи MedBook з позначенням GoF-патернів
+
+' ===================== Кольори патернів =====================
+' Singleton #F8BBD0 | Factory Method #BCAAA4 | Adapter #81D4FA | Decorator #B39DDB
+' Observer #A5D6A7 | State #EF9A9A | Builder #FFCC80 | Facade #FFF176
+' Chain of Responsibility #80CBC4 | Template Method #E6EE9C | Strategy #B0BEC5
+
+package "API (Express-роутери)" {
+  class appointmentRoutes <<router>> {
+    +GET /appointments
+    +POST /appointments
+    +PATCH /appointments/:id/cancel
+    +PATCH /appointments/:id/status
+    +PATCH /appointments/:id/notes
+  }
+  class adminRoutes <<router>> {
+    +GET|POST|PUT /admin/doctors
+    +PATCH /admin/doctors/:id/deactivate
+    +PUT /admin/doctors/:id/schedule
+    +GET /admin/reports/:type
+    +POST /admin/reminders/run
+  }
+  class authRoutes <<router>> {
+    +POST /auth/register
+    +POST /auth/login
+    +GET /auth/me
+  }
+}
+note top of appointmentRoutes
+  Роутери — це функції appointmentRoutes(container),
+  adminRoutes(container) тощо, що повертають
+  express.Router. На діаграмі показані як класи
+  зі стереотипом <<router>>.
+end note
+
+package "Сервіси (прикладний шар)" {
+  class BookingFacade <<Facade>> #FFF176 {
+    +getAvailableSlots(doctorId, date): Slot[]
+    +book(request, actor): AppointmentView
+    +getForActor(id, actor): AppointmentView
+    +cancel(id, actor, reason)
+    +changeStatus(id, action, actor)
+    +updateNotes(id, notes, actor)
+  }
+  class SlotService {
+    +getSlots(doctorId, date): Slot[]
+  }
+  abstract class BookingValidator <<Chain of Responsibility>> #80CBC4 {
+    -next: BookingValidator
+    +setNext(v): BookingValidator
+    +handle(ctx)
+    #{abstract} check(ctx)
+  }
+  class ParticipantsValidator #80CBC4
+  class TimeWindowValidator #80CBC4
+  class WorkingHoursValidator #80CBC4
+  class SlotAvailabilityValidator #80CBC4
+  class PatientOverlapValidator #80CBC4
+  class DailyLimitValidator #80CBC4
+
+  class AuthService {
+    +registerPatient(input)
+    +login(email, password)
+    +verify(token): TokenPayload
+  }
+  class ClinicAdminService {
+    +createDoctor(input): Doctor
+    +updateDoctor(id, input): Doctor
+    +deactivateDoctor(id): Doctor
+    +setSchedule(doctorId, hours)
+    +createSpecialization(name, description)
+    -ensureNoUpcoming(doctorId)
+  }
+  class ReminderService {
+    +runOnce(): Promise<number>
+    +start(intervalMs)
+    +stop()
+  }
+  class NotificationService {
+    -creators: Map<ChannelType, NotificationCreator>
+    +notifyUser(userId, subject, body): number
+  }
+  class PatientNotificationObserver <<Observer>> #A5D6A7 {
+    +update(event)
+  }
+  class AuditLogObserver <<Observer>> #A5D6A7 {
+    +update(event)
+  }
+
+  class ReportFactory {
+    +create(type, groupBy): AbstractReport
+  }
+  abstract class AbstractReport <<Template Method>> #E6EE9C {
+    +generate(params): ReportResult
+    #normalize(params)
+    #{abstract} fetch(params)
+    #{abstract} aggregate(raw, params)
+    #summarize(rows)
+  }
+  class AppointmentsCountReport #E6EE9C
+  class DoctorWorkloadReport #E6EE9C
+  class NewPatientsReport #E6EE9C
+  interface GroupingStrategy <<Strategy>> #B0BEC5 {
+    +keyOf(record): string
+    +labelOf(key): string
+    +allKeys(from, to)
+  }
+  class ByDayStrategy #B0BEC5
+  class ByMonthStrategy #B0BEC5
+  class ByDoctorStrategy #B0BEC5
+}
+
+package "Домен" {
+  class Appointment {
+    -state: AppointmentState
+    +confirm()
+    +complete()
+    +markNoShow()
+    +cancel(reason)
+    +transitionTo(state)
+    +isActive(): boolean
+  }
+  abstract class AppointmentState <<State>> #EF9A9A {
+    +confirm(a)
+    +complete(a)
+    +markNoShow(a)
+    +cancel(a, reason)
+    +isActive(): boolean
+  }
+  class ScheduledState #EF9A9A
+  class ConfirmedState #EF9A9A
+  class CompletedState #EF9A9A
+  class CancelledState #EF9A9A
+  class NoShowState #EF9A9A
+  class AppointmentBuilder <<Builder>> #FFCC80 {
+    +forPatient(id)
+    +withDoctor(id)
+    +at(startsAt)
+    +lasting(minutes)
+    +withReason(text)
+    +build(): Appointment
+  }
+  class EventBus <<Singleton, Observer-Subject>> #F8BBD0 {
+    -{static} instance: EventBus
+    +{static} getInstance(): EventBus
+    +subscribe(topic, observer)
+    +unsubscribe(topic, observer)
+    +clear()
+    +publish(event)
+  }
+  interface EventObserver #A5D6A7 {
+    +update(event)
+  }
+  class Doctor
+  class Patient
+  class Specialization
+  class WorkingHours
+  class User
+  interface AppointmentRepository
+  interface DoctorRepository
+  interface PatientRepository
+}
+
+package "Інфраструктура" {
+  class Database <<Singleton>> #F8BBD0 {
+    -{static} instance: Database
+    +{static} getInstance(): Database
+    +{static} resetInstance(file): Database
+    +transaction(fn)
+  }
+  class SqliteAppointmentRepository
+  class SqliteDoctorRepository
+  class SqlitePatientRepository
+
+  abstract class NotificationCreator <<Factory Method>> #BCAAA4 {
+    +notify(user, subject, body)
+    #{abstract} createChannel(): NotificationChannel
+  }
+  class EmailNotificationCreator #BCAAA4
+  class SmsNotificationCreator #BCAAA4
+  interface NotificationChannel {
+    +type: ChannelType
+    +send(message)
+  }
+  class EmailChannelAdapter <<Adapter>> #81D4FA
+  class SmsChannelAdapter <<Adapter>> #81D4FA
+  class "nodemailer.Transporter" as Transporter <<Adaptee>> #81D4FA
+  class ThirdPartySmsGateway <<Adaptee>> #81D4FA {
+    +transmit(SmsGatewayRequest)
+  }
+  abstract class ChannelDecorator <<Decorator>> #B39DDB {
+    #inner: NotificationChannel
+  }
+  class RetryChannelDecorator #B39DDB
+  class PersistingChannelDecorator #B39DDB
+}
+
+' ===================== Зв'язки =====================
+appointmentRoutes --> BookingFacade
+adminRoutes --> ClinicAdminService
+adminRoutes --> ReportFactory
+adminRoutes --> ReminderService
+authRoutes --> AuthService
+
+BookingFacade --> BookingValidator : validationChain
+BookingFacade --> SlotService
+BookingFacade ..> AppointmentBuilder : creates
+BookingFacade --> AppointmentRepository
+BookingFacade --> EventBus : publish
+BookingValidator o--> BookingValidator : next
+BookingValidator <|-- ParticipantsValidator
+BookingValidator <|-- TimeWindowValidator
+BookingValidator <|-- WorkingHoursValidator
+BookingValidator <|-- SlotAvailabilityValidator
+BookingValidator <|-- PatientOverlapValidator
+BookingValidator <|-- DailyLimitValidator
+
+AppointmentBuilder ..> Appointment : builds
+Appointment *--> AppointmentState
+AppointmentState <|-- ScheduledState
+AppointmentState <|-- ConfirmedState
+AppointmentState <|-- CompletedState
+AppointmentState <|-- CancelledState
+AppointmentState <|-- NoShowState
+Appointment --> Doctor
+Appointment --> Patient
+Doctor --> Specialization
+Doctor *-- WorkingHours
+Doctor --> User
+Patient --> User
+
+EventBus o--> EventObserver : observers
+EventObserver <|.. PatientNotificationObserver
+EventObserver <|.. AuditLogObserver
+ReminderService --> NotificationService : нагадування
+ReminderService --> EventBus : REMINDER_SENT
+AuthService --> EventBus : PATIENT_REGISTERED
+PatientNotificationObserver --> NotificationService
+
+NotificationService o--> NotificationCreator
+NotificationCreator <|-- EmailNotificationCreator
+NotificationCreator <|-- SmsNotificationCreator
+NotificationCreator ..> NotificationChannel : creates
+NotificationChannel <|.. EmailChannelAdapter
+NotificationChannel <|.. SmsChannelAdapter
+NotificationChannel <|.. ChannelDecorator
+ChannelDecorator o--> NotificationChannel : inner
+ChannelDecorator <|-- RetryChannelDecorator
+ChannelDecorator <|-- PersistingChannelDecorator
+EmailChannelAdapter --> Transporter
+SmsChannelAdapter --> ThirdPartySmsGateway
+
+ReportFactory ..> AbstractReport : creates
+AbstractReport <|-- AppointmentsCountReport
+AbstractReport <|-- DoctorWorkloadReport
+AbstractReport <|-- NewPatientsReport
+AppointmentsCountReport --> GroupingStrategy
+NewPatientsReport --> GroupingStrategy
+GroupingStrategy <|.. ByDayStrategy
+GroupingStrategy <|.. ByMonthStrategy
+GroupingStrategy <|.. ByDoctorStrategy
+AbstractReport ..> Database
+
+AppointmentRepository <|.. SqliteAppointmentRepository
+DoctorRepository <|.. SqliteDoctorRepository
+PatientRepository <|.. SqlitePatientRepository
+SqliteAppointmentRepository --> Database
+SqliteDoctorRepository --> Database
+SqlitePatientRepository --> Database
+
+legend right
+  |= Колір |= GoF-патерн |
+  |<#F8BBD0>   | Singleton |
+  |<#BCAAA4>   | Factory Method |
+  |<#FFCC80>   | Builder |
+  |<#81D4FA>   | Adapter |
+  |<#B39DDB>   | Decorator |
+  |<#FFF176>   | Facade |
+  |<#80CBC4>   | Chain of Responsibility |
+  |<#A5D6A7>   | Observer |
+  |<#EF9A9A>   | State |
+  |<#B0BEC5>   | Strategy |
+  |<#E6EE9C>   | Template Method |
+endlegend
+@enduml
