@@ -117,11 +117,10 @@ export const Avatar = ({ name, size = 48 }: { name: string; size?: number }) => 
     .slice(0, 2)
     .map((p) => p[0])
     .join('');
-  const hue = [...name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
   return (
     <div
       className="avatar"
-      style={{ width: size, height: size, fontSize: size * 0.36, background: `hsl(${hue} 55% 92%)`, color: `hsl(${hue} 50% 30%)` }}
+      style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {letters}
     </div>

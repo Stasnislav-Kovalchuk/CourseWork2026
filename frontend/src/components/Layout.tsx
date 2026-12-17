@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import type { Role } from '../api/types';
 import { homeFor, useAuth } from '../auth/AuthContext';
@@ -17,13 +18,26 @@ export function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const items = NAV[user?.role ?? 'GUEST'];
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+
+  // На головній шапка прозора поверх hero і стає білою після прокрутки.
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight - 120);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHome]);
+
   return (
     <div className="app">
-      <header className="topbar">
+      <header className={`topbar ${isHome ? 'topbar--overlay' : ''} ${isHome && scrolled ? 'is-scrolled' : ''}`}>
         <div className="topbar-inner">
           <NavLink to={user ? homeFor(user) : '/'} className="brand">
             <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-              <rect width="32" height="32" rx="8" fill="currentColor" />
+              <rect width="32" height="32" rx="2" fill="currentColor" />
               <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff" />
             </svg>
             <span>MedBook</span>
