@@ -5,6 +5,7 @@ import { ToastProvider } from './components/ui';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import { DoctorPage } from './pages/DoctorPage';
 import { DoctorsPage } from './pages/DoctorsPage';
+import { DoctorHistoryPage, DoctorSchedulePage } from './pages/doctor/DoctorPages';
 import { HomePage } from './pages/HomePage';
 import { MyAppointmentsPage, NotificationsPage, ProfilePage } from './pages/patient/PatientPages';
 
@@ -27,6 +28,12 @@ export default function App() {
                 <Route path="my/appointments" element={<MyAppointmentsPage />} />
                 <Route path="my/profile" element={<ProfilePage />} />
                 <Route path="my/notifications" element={<NotificationsPage />} />
+              </Route>
+
+              {/* Кабінет лікаря */}
+              <Route element={<RequireRole roles={['DOCTOR']} />}>
+                <Route path="doctor" element={<DoctorSchedulePage />} />
+                <Route path="doctor/history" element={<DoctorHistoryPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
