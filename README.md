@@ -7,8 +7,9 @@ MedBook — вебзастосунок клініки. Пацієнт реєст
 
 - **Демо онлайн:** https://stasnislav-kovalchuk.github.io/CourseWork2026/ (вхід за [демо-акаунтами](#демо-акаунти))
 - **API:** https://coursework2026-production.up.railway.app/api/health
+- **Відео-демо (80 с):** [docs/demo/medbook-demo.mp4](docs/demo/medbook-demo.mp4) — гість, запис пацієнта, кабінет лікаря, адмін-панель і звіти
 
-![Головна сторінка](docs/screenshots/01-home.png)
+[![Демо MedBook](docs/demo/medbook-demo.gif)](docs/demo/medbook-demo.mp4)
 
 ## Зміст
 
