@@ -1,5 +1,5 @@
 # Збирає фронтенд і публікує його на GitHub Pages.
-# Адреса бекенду береться зі змінної репозиторію VITE_API_URL
+# Адреса бекенду: змінна репозиторію VITE_API_URL, а без неї продакшн-адреса на Railway
 # (Settings → Secrets and variables → Actions → Variables).
 name: Deploy frontend to GitHub Pages
 
@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://coursework2026-production.up.railway.app' }}
           VITE_BASE: /${{ github.event.repository.name }}/
       # GitHub Pages не знає про маршрути React: на будь-якій адресі віддаємо ту саму SPA
       - run: cp dist/index.html dist/404.html
