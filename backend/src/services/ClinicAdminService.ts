@@ -67,6 +67,7 @@ export class ClinicAdminService {
     if (input.specializationId) this.ensureSpecialization(input.specializationId);
     if (input.workingHours) this.validateSchedule(input.workingHours);
     if (input.slotMinutes !== undefined) this.validateSlotMinutes(input.slotMinutes);
+    if (input.isActive === false && doctor.isActive) this.ensureNoUpcoming(id);
     this.doctors.update(id, {
       fullName: input.fullName,
       phone: input.phone,
@@ -87,12 +88,16 @@ export class ClinicAdminService {
    * спершу їх треба скасувати, щоб пацієнти отримали сповіщення.
    */
   deactivateDoctor(id: number): Doctor {
+    return this.updateDoctor(id, { isActive: false });
+  }
+
+  /** Перевірка діє і для PATCH /deactivate, і для PUT з isActive: false — обійти її через форму редагування не можна. */
+  private ensureNoUpcoming(doctorId: number): void {
     const now = nowLocal();
-    const upcoming = this.appointments.findActiveForDoctor(id, now, `${addDays(now.slice(0, 10), 3650)}T00:00`);
+    const upcoming = this.appointments.findActiveForDoctor(doctorId, now, `${addDays(now.slice(0, 10), 3650)}T00:00`);
     if (upcoming.length > 0) {
       throw new DomainError(`Майбутніх записів у лікаря: ${upcoming.length}. Спершу скасуйте їх`);
     }
-    return this.updateDoctor(id, { isActive: false });
   }
 
   setSchedule(doctorId: number, hours: WorkingHours[]): WorkingHours[] {

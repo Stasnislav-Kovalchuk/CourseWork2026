@@ -67,4 +67,12 @@ describe('Facade + Chain of Responsibility: запис на прийом', () =>
     assert.equal(c.repositories.doctors.findAll().length, 0);
     await assert.rejects(bookAs(data.p1, `${day}T09:00`), /не приймає/);
   });
+
+  it('лікаря з майбутніми записами не можна деактивувати ні окремою дією, ні через редагування', async () => {
+    await bookAs(data.p1, `${day}T09:00`);
+    const admin = c.services.clinicAdmin;
+    assert.throws(() => admin.deactivateDoctor(data.doctor.id), /Майбутніх записів у лікаря: 1/);
+    assert.throws(() => admin.updateDoctor(data.doctor.id, { isActive: false }), /Майбутніх записів/);
+    assert.equal(c.repositories.doctors.findById(data.doctor.id)!.isActive, true);
+  });
 });
