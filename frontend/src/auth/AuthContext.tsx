@@ -72,9 +72,10 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
-/** Стартова сторінка після входу для кожної ролі. Адмін-панель ще попереду. */
+/** Стартова сторінка після входу для кожної ролі. */
 export function homeFor(user: User | null): string {
   if (user?.role === 'PATIENT') return '/my/appointments';
   if (user?.role === 'DOCTOR') return '/doctor';
+  if (user?.role === 'ADMIN') return '/admin';
   return '/';
 }
