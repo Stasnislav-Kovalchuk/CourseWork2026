@@ -72,7 +72,8 @@ export function useAuth(): AuthState {
   return ctx;
 }
 
-/** Стартова сторінка після входу для кожної ролі. Поки кабінетів немає — головна. */
-export function homeFor(_user: User | null): string {
+/** Стартова сторінка після входу для кожної ролі. Кабінети лікаря й адміна ще попереду. */
+export function homeFor(user: User | null): string {
+  if (user?.role === 'PATIENT') return '/my/appointments';
   return '/';
 }

@@ -4,6 +4,7 @@ import type { Specialization } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { Icons, SpecIcon } from '../components/illustrations';
 import { DataState, useAsync } from '../components/ui';
+import { pluralize } from '../utils/format';
 
 const FEATURES = [
   { icon: Icons.calendar, title: 'Вільний час наживо', text: 'Слоти оновлюються миттєво, подвійний запис неможливий.' },
@@ -75,11 +76,14 @@ export function HomePage() {
       <DataState loading={specs.loading} error={specs.error} empty={specs.data?.length === 0}>
         <div className="grid grid-4">
           {specs.data?.map((s) => (
-            <div key={s.id} className="card spec-card">
+            <Link key={s.id} to={`/doctors?specializationId=${s.id}`} className="card card-link spec-card">
               <SpecIcon name={s.name} />
               <h3>{s.name}</h3>
               <p className="muted small">{s.description}</p>
-            </div>
+              <span className="pill">
+                {s.doctorsCount} {pluralize(s.doctorsCount, 'лікар', 'лікарі', 'лікарів')}
+              </span>
+            </Link>
           ))}
         </div>
       </DataState>
