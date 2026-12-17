@@ -1,0 +1,98 @@
+@startuml classes-notifications
+!include _style.iuml
+skinparam classAttributeIconSize 0
+hide empty members
+title Підсистема сповіщень: Observer + Factory Method + Decorator + Adapter
+
+class EventBus <<Singleton>> #F8BBD0 {
+  -{static} instance
+  -observers: Map<Topic, Set<EventObserver>>
+  +{static} getInstance()
+  +subscribe(topic, observer)
+  +clear()
+  +publish(event): Promise
+}
+interface EventObserver <<Observer>> #A5D6A7 {
+  +name
+  +update(event)
+}
+class PatientNotificationObserver #A5D6A7 {
+  -compose(event, appointment)
+  +update(event)
+}
+class AuditLogObserver #A5D6A7 {
+  +update(event)
+}
+class NotificationService {
+  -creators: Map<ChannelType, NotificationCreator>
+  +notifyUser(userId, subject, body): number
+}
+abstract class NotificationCreator <<Factory Method>> #BCAAA4 {
+  +notify(user, subject, body): boolean
+  #{abstract} createChannel(): NotificationChannel
+  #{abstract} resolveAddress(user)
+}
+class EmailNotificationCreator #BCAAA4 {
+  #createChannel()
+}
+class SmsNotificationCreator #BCAAA4 {
+  #createChannel()
+}
+interface NotificationChannel {
+  +type: EMAIL | SMS
+  +send(message): Promise
+}
+abstract class ChannelDecorator <<Decorator>> #B39DDB {
+  #inner: NotificationChannel
+  +send(message)
+}
+class RetryChannelDecorator #B39DDB {
+  -attempts
+  +send(message)
+}
+class PersistingChannelDecorator #B39DDB {
+  -repository: NotificationRepository
+  +send(message)
+}
+class EmailChannelAdapter <<Adapter>> #81D4FA {
+  +send(message)
+}
+class SmsChannelAdapter <<Adapter>> #81D4FA {
+  +send(message)
+  +{static} normalizePhone(phone)
+}
+class "nodemailer.Transporter" as T <<Adaptee>> #81D4FA {
+  +sendMail(options)
+}
+class ThirdPartySmsGateway <<Adaptee>> #81D4FA {
+  +transmit({msisdn, text, alphaName})
+}
+
+EventBus o--> "*" EventObserver
+EventObserver <|.. PatientNotificationObserver
+EventObserver <|.. AuditLogObserver
+PatientNotificationObserver --> NotificationService
+class ReminderService {
+  +runOnce(): Promise<number>
+}
+ReminderService --> NotificationService : нагадування
+ReminderService --> EventBus : REMINDER_SENT
+NotificationService o--> "1..*" NotificationCreator
+NotificationCreator <|-- EmailNotificationCreator
+NotificationCreator <|-- SmsNotificationCreator
+EmailNotificationCreator ..> PersistingChannelDecorator : створює
+SmsNotificationCreator ..> PersistingChannelDecorator : створює
+NotificationChannel <|.. ChannelDecorator
+NotificationChannel <|.. EmailChannelAdapter
+NotificationChannel <|.. SmsChannelAdapter
+ChannelDecorator o--> NotificationChannel : inner
+ChannelDecorator <|-- RetryChannelDecorator
+ChannelDecorator <|-- PersistingChannelDecorator
+EmailChannelAdapter --> T
+SmsChannelAdapter --> ThirdPartySmsGateway
+
+note bottom of NotificationCreator
+  Ланцюг, який повертає createChannel():
+  Persisting( Retry( EmailChannelAdapter(transporter) ) )
+end note
+@enduml

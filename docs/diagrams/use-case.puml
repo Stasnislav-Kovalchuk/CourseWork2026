@@ -1,0 +1,96 @@
+@startuml use-case
+!include _style.iuml
+left to right direction
+skinparam actorStyle awesome
+
+title Діаграма прецедентів MedBook — система запису до лікаря онлайн
+
+actor "Гість" as Guest
+actor "Пацієнт" as Patient
+actor "Лікар" as Doctor
+actor "Адміністратор" as Admin
+actor "Планувальник\nнагадувань" as Scheduler <<система>>
+actor "E-mail / SMS\nшлюз" as Gateway <<зовнішня система>>
+
+Patient -|> Guest
+
+rectangle "MedBook" {
+  usecase "Переглянути спеціалізації\nі каталог лікарів" as UC1
+  usecase "Переглянути профіль\nі графік лікаря" as UC2
+  usecase "Переглянути вільні слоти" as UC3
+  usecase "Зареєструватися" as UC4
+  usecase "Увійти в систему" as UC5
+
+  usecase "Записатися на прийом" as UC6
+  usecase "Перевірити правила запису\n(ланцюжок валідаторів)" as UC6a
+  usecase "Скасувати запис\n(до початку прийому)" as UC7
+  usecase "Переглянути мої записи\nта історію" as UC8
+  usecase "Редагувати профіль\nі канал нагадувань" as UC9
+  usecase "Переглянути сповіщення" as UC10
+  usecase "Надіслати сповіщення\n(e-mail / SMS)" as UC11
+
+  usecase "Переглянути розклад на день" as UC12
+  usecase "Підтвердити / завершити\nприйом, відмітити неявку" as UC13
+  usecase "Додати висновок до прийому" as UC14
+  usecase "Переглянути історію\nсвого пацієнта" as UC15
+
+  usecase "Керувати лікарями\n(додати, редагувати, деактивувати)" as UC16
+  usecase "Задати робочий\nрозклад лікаря" as UC17
+  usecase "Керувати спеціалізаціями" as UC18
+  usecase "Редагувати дані пацієнтів" as UC19
+  usecase "Керувати записами\n(записати / підтвердити / скасувати)" as UC20
+  usecase "Переглянути звіти" as UC21
+  usecase "Кількість прийомів\nза днями / місяцями / лікарями" as UC21a
+  usecase "Завантаженість лікарів" as UC21b
+  usecase "Динаміка нових пацієнтів" as UC21c
+  usecase "Експортувати звіт у CSV" as UC21d
+  usecase "Переглянути журнал подій\nі розсилку" as UC22
+
+  usecase "Надіслати нагадування\nза 24 години" as UC23
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Guest --> UC5
+
+Patient --> UC6
+Patient --> UC7
+Patient --> UC8
+Patient --> UC9
+Patient --> UC10
+
+Doctor --> UC5
+Doctor --> UC12
+Doctor --> UC13
+Doctor --> UC14
+Doctor --> UC15
+Doctor --> UC7
+
+Admin --> UC5
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+Admin --> UC22
+
+Scheduler --> UC23
+
+UC6 ..> UC3 : <<include>>
+UC6 ..> UC6a : <<include>>
+UC6 ..> UC11 : <<include>>
+UC7 ..> UC11 : <<include>>
+UC13 ..> UC11 : <<include>>
+UC23 ..> UC11 : <<include>>
+UC20 ..> UC6a : <<include>>
+UC17 ..> UC16 : <<extend>>
+UC21a ..> UC21 : <<extend>>
+UC21b ..> UC21 : <<extend>>
+UC21c ..> UC21 : <<extend>>
+UC21d ..> UC21 : <<extend>>
+
+UC11 --> Gateway
+@enduml

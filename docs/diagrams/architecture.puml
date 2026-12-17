@@ -1,0 +1,68 @@
+@startuml architecture
+!include _style.iuml
+skinparam componentStyle rectangle
+
+title Архітектура MedBook: клієнт-сервер, багатошаровий бекенд
+
+actor "Пацієнт / Лікар /\nАдміністратор" as U
+rectangle "Браузер: React 19 SPA (Vite, TypeScript)" as SPA {
+  [Сторінки: каталог, запис,\nкабінети, адмін-панель] as Pages
+  [AuthContext (JWT у localStorage)] as AuthCtx
+  [api/client.ts (fetch)] as Client
+  [Recharts (графіки звітів)] as Charts
+}
+rectangle "Node.js сервер (Express 5, TypeScript)" as Server {
+  rectangle "API-шар" as L1 #FAFAFA {
+    [routes/*.routes.ts] as Routes
+    [auth.middleware (JWT, ролі)] as MW
+    [schemas.ts (zod)] as Zod
+  }
+  rectangle "Прикладний шар (сервіси)" as L2 #FAFAFA {
+    [BookingFacade + SlotService] as BF
+    [AuthService / ClinicAdminService] as AS
+    [ReportFactory + звіти] as RF
+    [ReminderService (таймер)] as RS
+    [NotificationService + Observers] as NS
+  }
+  rectangle "Доменний шар" as L3 #FAFAFA {
+    [Appointment + State] as AP
+    [AppointmentBuilder] as AB
+    [EventBus] as EB
+    [інтерфейси репозиторіїв] as IR
+  }
+  rectangle "Інфраструктура" as L4 #FAFAFA {
+    [Sqlite*Repository] as SR
+    [Database (Singleton)] as DBS
+    [Канали: Adapter + Decorator] as CH
+  }
+  [container.ts\n(Composition Root)] as CR
+}
+database "SQLite\nmedbook.db" as DB
+cloud "SMTP / SMS-шлюз" as GW
+
+U --> Pages
+Pages --> Client
+Pages --> Charts
+Pages --> AuthCtx
+Client --> Routes : HTTP, JSON\nAuthorization: Bearer
+Routes --> MW
+Routes --> Zod
+Routes --> BF
+Routes --> AS
+Routes --> RF
+BF --> AP
+BF --> AB
+BF --> EB
+BF --> IR
+RS --> NS
+RS --> EB
+EB --> NS
+NS --> CH
+SR ..|> IR
+SR --> DBS
+RF --> DBS
+DBS --> DB
+CH --> GW
+CR ..> L2 : створює й\nз'єднує
+CR ..> SR
+@enduml

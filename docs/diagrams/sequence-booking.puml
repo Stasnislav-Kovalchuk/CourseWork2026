@@ -1,0 +1,43 @@
+@startuml sequence-booking
+!include _style.iuml
+skinparam sequenceMessageAlign center
+
+title Діаграма послідовності: пацієнт записується на прийом
+
+actor Пацієнт as P
+participant "React SPA\nDoctorPage" as UI
+participant "appointments.routes.ts\nPOST /api/appointments" as R
+participant "BookingFacade\n<<Facade>>" as F #FFF176
+participant "BookingValidator\n<<Chain of Responsibility>>" as V #80CBC4
+participant "AppointmentBuilder\n<<Builder>>" as B #FFCC80
+participant "AppointmentRepository" as DB
+participant "EventBus\n<<Singleton, Observer>>" as E #F8BBD0
+participant "PatientNotification\nObserver" as O #A5D6A7
+participant "NotificationService\n+ NotificationCreator\n<<Factory Method>>" as N #BCAAA4
+participant "Persisting(Retry(\nAdapter)) канал\n<<Decorator, Adapter>>" as CH #B39DDB
+
+P -> UI : обирає дату і вільний слот
+UI -> R : POST {doctorId, startsAt, reason}\nAuthorization: Bearer JWT
+R -> R : authenticate, requireRole,\nzod-валідація тіла
+R -> F : book(request, actor)
+F -> V : handle(context)
+V -> V : Participants → TimeWindow →\nWorkingHours → SlotAvailability →\nPatientOverlap → DailyLimit
+alt правило порушено
+  V --> F : throw DomainError
+  F --> R : помилка
+  R --> UI : 409 {error.message}
+  UI --> P : повідомлення з причиною
+else усі перевірки пройдено
+  F -> B : forPatient().withDoctor().at()\n.lasting().withReason().build()
+  B --> F : Appointment (ScheduledState)
+  F -> DB : save(appointment)
+  F -> E : publish(APPOINTMENT_BOOKED)
+  E -> O : update(event)
+  O -> N : notifyUser(userId, subject, body)
+  N -> CH : createChannel().send(message)
+  CH --> N : запис у notifications (SENT / FAILED)
+  F --> R : AppointmentView
+  R --> UI : 201 Created
+  UI --> P : «Ви записані на прийом»
+end
+@enduml

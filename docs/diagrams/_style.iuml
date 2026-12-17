@@ -1,0 +1,41 @@
+' Спільний стиль діаграм MedBook: чорно-білий з червоним акцентом, як у фронтенді.
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 4
+skinparam ArrowColor #333333
+skinparam TitleFontSize 16
+skinparam TitleFontStyle bold
+skinparam NoteBackgroundColor #FAFAFA
+skinparam NoteBorderColor #A70000
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1C1C1C
+  HeaderBackgroundColor #F2F2F2
+}
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1C1C1C
+}
+skinparam actor {
+  BorderColor #1C1C1C
+  BackgroundColor #FFFFFF
+}
+skinparam rectangle {
+  BorderColor #1C1C1C
+}
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #1C1C1C
+}
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #1C1C1C
+  LifeLineBorderColor #999999
+  GroupBorderColor #A70000
+}
+skinparam package {
+  BorderColor #1C1C1C
+  FontStyle bold
+}
