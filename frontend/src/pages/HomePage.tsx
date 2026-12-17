@@ -20,7 +20,13 @@ export function HomePage() {
   return (
     <>
       <section className="home-hero">
-        <div className="home-hero-bg" aria-hidden="true" />
+        <div className="home-hero-bg" aria-hidden="true">
+          {/* Власне згенероване відео (безшовний цикл 12 с). Градієнт під ним — запасний фон, поки відео вантажиться. */}
+          <video className="home-hero-video" autoPlay muted loop playsInline preload="auto" poster="/video/hero-poster.jpg">
+            <source src="/video/hero.webm" type="video/webm" />
+            <source src="/video/hero.mp4" type="video/mp4" />
+          </video>
+        </div>
         <div className="home-hero-inner">
           <div className="home-hero-heading">
             <h1 className="fade-in-up">Запис до лікаря онлайн</h1>
