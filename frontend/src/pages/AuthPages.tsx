@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import type { NotifyPreference } from '../api/types';
 import { homeFor, useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/ui';
@@ -13,21 +13,21 @@ const DEMO = [
 export function LoginPage() {
   const { login, user } = useAuth();
   const [params] = useSearchParams();
-  const navigate = useNavigate();
+  const next = params.get('next');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to={homeFor(user)} replace />;
+  // Після входу повертаємо користувача туди, звідки його відправили на логін (наприклад, на сторінку лікаря).
+  if (user) return <Navigate to={next ?? homeFor(user)} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const u = await login(email, password);
-      navigate(params.get('next') ?? homeFor(u), { replace: true });
+      await login(email, password);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -53,7 +53,7 @@ export function LoginPage() {
           Увійти
         </button>
         <p className="small center">
-          Немає акаунта? <Link to="/register">Зареєструватися</Link>
+          Немає акаунта? <Link to={next ? `/register?next=${encodeURIComponent(next)}` : '/register'}>Зареєструватися</Link>
         </p>
         <div className="demo-box">
           <span className="small muted">Демо-акаунти:</span>
@@ -80,7 +80,8 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { register, user } = useAuth();
-  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get('next');
   const toast = useToast();
   const [form, setForm] = useState({
     fullName: '',
@@ -92,7 +93,7 @@ export function RegisterPage() {
   });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (user) return <Navigate to={homeFor(user)} replace />;
+  if (user) return <Navigate to={next ?? homeFor(user)} replace />;
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   const submit = async (e: FormEvent) => {
@@ -102,7 +103,6 @@ export function RegisterPage() {
     try {
       await register(form);
       toast('Реєстрація успішна! Ласкаво просимо.');
-      navigate('/');
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -152,7 +152,7 @@ export function RegisterPage() {
           Зареєструватися
         </button>
         <p className="small center">
-          Уже маєте акаунт? <Link to="/login">Увійти</Link>
+          Уже маєте акаунт? <Link to={next ? `/login?next=${encodeURIComponent(next)}` : '/login'}>Увійти</Link>
         </p>
       </form>
     </div>
