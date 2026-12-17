@@ -16,7 +16,10 @@ const NAV: Record<Role | 'GUEST', { to: string; label: string; end?: boolean }[]
     { to: '/my/notifications', label: 'Сповіщення' },
     { to: '/my/profile', label: 'Профіль' },
   ],
-  DOCTOR: [],
+  DOCTOR: [
+    { to: '/doctor', label: 'Розклад', end: true },
+    { to: '/doctor/history', label: 'Історія прийомів' },
+  ],
   ADMIN: [],
 };
 
