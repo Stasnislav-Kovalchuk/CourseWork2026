@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import type { Container } from './container';
+import { config } from './config';
 import { errorHandler } from './api/http';
 import { adminRoutes } from './api/routes/admin.routes';
 import { appointmentRoutes } from './api/routes/appointments.routes';
@@ -11,7 +12,7 @@ import { catalogRoutes } from './api/routes/catalog.routes';
 /** Збирає Express-застосунок: REST API під /api. */
 export function createApp(container: Container): Express {
   const app = express();
-  app.use(cors());
+  app.use(cors({ origin: config.corsOrigins ?? '*' }));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {

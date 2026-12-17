@@ -1,7 +1,9 @@
 /**
- * Наповнення БД демонстраційними даними: `npm run seed`.
+ * Наповнення БД демонстраційними даними.
+ *  - `npm run seed` (CLI): видаляє поточну БД і створює її заново;
+ *  - seedDemoData(): викликається сервером при SEED_IF_EMPTY=true, якщо база порожня (перший деплой).
  * Генератор випадкових чисел має фіксоване зерно, тому дані однакові при кожному запуску
- * (дати рахуються від сьогодні). Поточну БД буде видалено і створено заново.
+ * (дати рахуються від сьогодні).
  */
 import fs from 'fs';
 import { config } from '../../config';
@@ -47,16 +49,14 @@ const randomName = (): string => {
 const randomPhone = (): string =>
   `+380${pick(['50', '63', '66', '67', '68', '73', '93', '96', '97', '98'])}${String(Math.floor(random() * 1e7)).padStart(7, '0')}`;
 
-// ---------- скидання БД ----------
-for (const suffix of ['', '-wal', '-shm']) {
-  if (fs.existsSync(config.dbFile + suffix)) fs.rmSync(config.dbFile + suffix);
-}
-const db = Database.getInstance();
-const c = createContainer(db);
-const { users, patients, doctors, specializations } = c.repositories;
-const today = toDateString(new Date());
+/** Створює демо-дані в поточній (порожній) базі. */
+export async function seedDemoData(): Promise<void> {
+  seed = 20261201;
+  const db = Database.getInstance();
+  const c = createContainer(db);
+  const { users, patients, doctors, specializations } = c.repositories;
+  const today = toDateString(new Date());
 
-async function main(): Promise<void> {
   // ---------- адміністратор ----------
   users.create({
     email: 'admin@medbook.ua',
@@ -248,10 +248,21 @@ async function main(): Promise<void> {
   patient@medbook.ua / patient123`);
 }
 
-main().then(
-  () => process.exit(0),
-  (err) => {
-    console.error(err);
-    process.exit(1);
-  },
-);
+/** Видаляє файл БД разом із WAL-файлами, щоб seed створив базу з нуля. */
+function removeDatabaseFiles(): void {
+  for (const suffix of ['', '-wal', '-shm']) {
+    if (fs.existsSync(config.dbFile + suffix)) fs.rmSync(config.dbFile + suffix);
+  }
+}
+
+// Запуск як скрипт: npm run seed (tsx) або node dist/infrastructure/database/seed.js
+if (require.main === module) {
+  removeDatabaseFiles();
+  seedDemoData().then(
+    () => process.exit(0),
+    (err) => {
+      console.error(err);
+      process.exit(1);
+    },
+  );
+}

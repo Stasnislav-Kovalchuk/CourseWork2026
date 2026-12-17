@@ -7,6 +7,10 @@ try {
   // .env немає — працюємо зі значеннями за замовчуванням
 }
 
+// Час прийомів зберігається як локальний ('YYYY-MM-DDTHH:mm'), тому сервер має жити в часовому поясі клініки.
+// Хмарні сервери (Railway тощо) працюють в UTC, тож за замовчуванням ставимо Київ.
+process.env.TZ ??= 'Europe/Kyiv';
+
 /** Налаштування застосунку: беруться зі змінних середовища або мають значення за замовчуванням. */
 export const config = {
   port: Number(process.env.PORT ?? 4000),
@@ -32,4 +36,8 @@ export const config = {
       }
     : null,
   mailFrom: process.env.MAIL_FROM ?? 'MedBook <no-reply@medbook.local>',
+  /** Звідки дозволені запити з браузера (CORS): список через кому. Без значення — з будь-якого домену. */
+  corsOrigins: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim()) : null,
+  /** Створити демо-дані при старті, якщо база порожня (зручно для першого деплою). */
+  seedIfEmpty: process.env.SEED_IF_EMPTY === 'true',
 };
