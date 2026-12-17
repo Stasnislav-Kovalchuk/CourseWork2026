@@ -1,0 +1,32 @@
+@startuml sequence-reminder
+!include _style.iuml
+skinparam sequenceMessageAlign center
+
+title Діаграма послідовності: нагадування за 24 години до прийому
+
+participant "setInterval\n(кожні 60 с)" as T
+participant "ReminderService" as RS
+participant "AppointmentRepository" as DB
+participant "NotificationService" as N #BCAAA4
+participant "Email / SMS\nNotificationCreator\n<<Factory Method>>" as C #BCAAA4
+participant "Persisting → Retry →\nEmail/SmsChannelAdapter\n<<Decorator, Adapter>>" as CH #B39DDB
+participant "EventBus" as E #F8BBD0
+participant "AuditLogObserver" as A #A5D6A7
+
+T -> RS : runOnce()
+RS -> DB : findDueForReminder(now, now + 24 год)
+DB --> RS : записи SCHEDULED / CONFIRMED,\nreminder_sent = 0
+loop для кожного запису
+  RS -> N : notifyUser(patient.userId, «Нагадування про прийом», …)
+  N -> C : notify(user, subject, body)\nдля каналів з notify_preference
+  C -> CH : createChannel().send(message)
+  CH --> N : доставлено / помилка
+  alt доставлено хоча б одним каналом
+    RS -> DB : markReminderSent(), save()
+    RS -> E : publish(APPOINTMENT_REMINDER_SENT)
+    E -> A : update(event) → audit_log
+  else не доставлено
+    RS -> RS : пропустити, повторити\nна наступному запуску
+  end
+end
+@enduml

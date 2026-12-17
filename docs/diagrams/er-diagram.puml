@@ -1,0 +1,102 @@
+@startuml er-diagram
+!include _style.iuml
+skinparam linetype ortho
+hide circle
+title ER-діаграма бази даних MedBook (SQLite)
+
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  * email : TEXT <<UNIQUE>>
+  * password_hash : TEXT
+  * role : TEXT  (PATIENT | DOCTOR | ADMIN)
+  * full_name : TEXT
+  phone : TEXT
+  * created_at : TEXT
+}
+entity patients {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, UNIQUE>>
+  * birth_date : TEXT
+  * notify_preference : TEXT (EMAIL | SMS | BOTH)
+}
+entity doctors {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, UNIQUE>>
+  * specialization_id : INTEGER <<FK>>
+  * bio : TEXT
+  * experience_years : INTEGER
+  * slot_minutes : INTEGER (10..120)
+  * is_active : INTEGER (0 | 1)
+}
+entity specializations {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT <<UNIQUE>>
+  * description : TEXT
+}
+entity working_hours {
+  * id : INTEGER <<PK>>
+  --
+  * doctor_id : INTEGER <<FK>>
+  * weekday : INTEGER (0..6)
+  * start_time : TEXT
+  * end_time : TEXT
+  UNIQUE(doctor_id, weekday)
+}
+entity appointments {
+  * id : INTEGER <<PK>>
+  --
+  * patient_id : INTEGER <<FK>>
+  * doctor_id : INTEGER <<FK>>
+  * starts_at : TEXT
+  * ends_at : TEXT
+  * status : TEXT (SCHEDULED | CONFIRMED |\n COMPLETED | CANCELLED | NO_SHOW)
+  * reason : TEXT
+  * doctor_notes : TEXT
+  * cancel_reason : TEXT
+  * reminder_sent : INTEGER
+  * created_at : TEXT
+  * updated_at : TEXT
+}
+entity notifications {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK>>
+  * channel : TEXT (EMAIL | SMS)
+  * recipient : TEXT
+  * subject : TEXT
+  * body : TEXT
+  * status : TEXT (SENT | FAILED)
+  * created_at : TEXT
+}
+entity audit_log {
+  * id : INTEGER <<PK>>
+  --
+  * event_type : TEXT
+  entity_id : INTEGER
+  * details : TEXT (JSON)
+  * created_at : TEXT
+}
+
+users ||--o| patients
+users ||--o| doctors
+specializations ||--o{ doctors
+doctors ||--o{ working_hours
+patients ||--o{ appointments
+doctors ||--o{ appointments
+users ||--o{ notifications
+
+note bottom of audit_log
+  Без зовнішніх ключів: журнал пише AuditLogObserver
+  для будь-якої доменної події (entity_id — id запису
+  або пацієнта залежно від event_type).
+end note
+note right of appointments
+  Індекс (doctor_id, starts_at) прискорює
+  пошук вільних слотів лікаря.
+  Дати зберігаються як 'YYYY-MM-DDTHH:mm'.
+end note
+@enduml
