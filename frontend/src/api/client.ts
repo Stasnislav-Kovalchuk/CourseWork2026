@@ -32,6 +32,12 @@ export const tokenStore = {
   },
 };
 
+/**
+ * Адреса бекенду. Локально порожня: Vite проксіює /api на localhost:4000.
+ * У збірці для GitHub Pages задається змінною VITE_API_URL (напр. https://medbook.up.railway.app).
+ */
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
+
 type Query = Record<string, string | number | undefined | null | false>;
 
 function buildUrl(path: string, query?: Query): string {
@@ -40,7 +46,7 @@ function buildUrl(path: string, query?: Query): string {
     if (v !== undefined && v !== null && v !== '' && v !== false) params.set(k, String(v));
   }
   const qs = params.toString();
-  return `/api${path}${qs ? `?${qs}` : ''}`;
+  return `${API_BASE}/api${path}${qs ? `?${qs}` : ''}`;
 }
 
 async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
