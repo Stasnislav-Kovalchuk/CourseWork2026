@@ -6,8 +6,16 @@ import { Spinner } from './ui';
 
 /** Пункти меню для кожної ролі. Розділи кабінетів додаються разом зі сторінками. */
 const NAV: Record<Role | 'GUEST', { to: string; label: string; end?: boolean }[]> = {
-  GUEST: [{ to: '/login', label: 'Вхід' }],
-  PATIENT: [],
+  GUEST: [
+    { to: '/doctors', label: 'Лікарі' },
+    { to: '/login', label: 'Вхід' },
+  ],
+  PATIENT: [
+    { to: '/doctors', label: 'Записатися' },
+    { to: '/my/appointments', label: 'Мої записи' },
+    { to: '/my/notifications', label: 'Сповіщення' },
+    { to: '/my/profile', label: 'Профіль' },
+  ],
   DOCTOR: [],
   ADMIN: [],
 };

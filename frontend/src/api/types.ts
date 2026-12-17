@@ -16,6 +16,7 @@ export interface Specialization {
   id: number;
   name: string;
   description: string;
+  doctorsCount: number;
 }
 
 export interface WorkingHours {
