@@ -20,7 +20,15 @@ const NAV: Record<Role | 'GUEST', { to: string; label: string; end?: boolean }[]
     { to: '/doctor', label: 'Розклад', end: true },
     { to: '/doctor/history', label: 'Історія прийомів' },
   ],
-  ADMIN: [],
+  ADMIN: [
+    { to: '/admin', label: 'Дашборд', end: true },
+    { to: '/admin/reports', label: 'Звіти' },
+    { to: '/admin/appointments', label: 'Записи' },
+    { to: '/admin/doctors', label: 'Лікарі' },
+    { to: '/admin/specializations', label: 'Спеціалізації' },
+    { to: '/admin/patients', label: 'Пацієнти' },
+    { to: '/admin/notifications', label: 'Сповіщення' },
+  ],
 };
 
 const ROLE_LABEL: Record<Role, string> = { PATIENT: 'Пацієнт', DOCTOR: 'Лікар', ADMIN: 'Адміністратор' };
