@@ -6,6 +6,9 @@ import { Icons, SpecIcon } from '../components/illustrations';
 import { DataState, useAsync } from '../components/ui';
 import { pluralize } from '../utils/format';
 
+/** Базовий шлях сайту: '/' локально, '/CourseWork2026/' на GitHub Pages. */
+const BASE = import.meta.env.BASE_URL;
+
 const FEATURES = [
   { icon: Icons.calendar, title: 'Вільний час наживо', text: 'Слоти оновлюються миттєво, подвійний запис неможливий.' },
   { icon: Icons.bell, title: 'Нагадування', text: 'За 24 години до прийому: e-mail, SMS або обидва канали.' },
@@ -22,9 +25,9 @@ export function HomePage() {
       <section className="home-hero">
         <div className="home-hero-bg" aria-hidden="true">
           {/* Власне згенероване відео (безшовний цикл 12 с). Градієнт під ним — запасний фон, поки відео вантажиться. */}
-          <video className="home-hero-video" autoPlay muted loop playsInline preload="auto" poster="/video/hero-poster.jpg">
-            <source src="/video/hero.webm" type="video/webm" />
-            <source src="/video/hero.mp4" type="video/mp4" />
+          <video className="home-hero-video" autoPlay muted loop playsInline preload="auto" poster={`${BASE}video/hero-poster.jpg`}>
+            <source src={`${BASE}video/hero.webm`} type="video/webm" />
+            <source src={`${BASE}video/hero.mp4`} type="video/mp4" />
           </video>
         </div>
         <div className="home-hero-inner">

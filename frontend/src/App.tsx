@@ -18,7 +18,7 @@ import { MyAppointmentsPage, NotificationsPage, ProfilePage } from './pages/pati
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <AuthProvider>
         <ToastProvider>
           <Routes>
