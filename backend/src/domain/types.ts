@@ -33,6 +33,8 @@ export interface Specialization {
   id: number;
   name: string;
   description: string;
+  /** Кількість активних лікарів цієї спеціалізації (для каталогу). */
+  doctorsCount: number;
 }
 
 export interface WorkingHours {
