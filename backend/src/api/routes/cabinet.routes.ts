@@ -25,6 +25,7 @@ export function cabinetRoutes(c: Container): Router {
 
   router.use(authenticate(auth));
 
+  // Пацієнт
   router.get('/profile', requireRole('PATIENT'), (req, res) => {
     res.json(currentPatient(req));
   });
@@ -40,6 +41,7 @@ export function cabinetRoutes(c: Container): Router {
     res.json(notifications.findByUser(actorOf(req).userId));
   });
 
+  // Лікар
   router.get('/doctor', requireRole('DOCTOR'), (req, res) => {
     res.json(currentDoctor(req));
   });

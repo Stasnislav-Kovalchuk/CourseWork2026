@@ -13,6 +13,7 @@ import { AuthService } from '../../services/AuthService';
 import { addDays, addMinutes, minutesToTime, nowLocal, timeToMinutes, toDateString, weekdayOf } from '../../shared/time';
 import { Database } from './Database';
 
+// ---------- генератор псевдовипадкових чисел з фіксованим зерном (mulberry32) ----------
 let seed = 20261201;
 const random = (): number => {
   seed |= 0;
@@ -56,6 +57,7 @@ export async function seedDemoData(): Promise<void> {
   const { users, patients, doctors, specializations } = c.repositories;
   const today = toDateString(new Date());
 
+  // ---------- адміністратор ----------
   users.create({
     email: 'admin@medbook.ua',
     passwordHash: AuthService.hashPassword('admin123'),
@@ -65,6 +67,7 @@ export async function seedDemoData(): Promise<void> {
     createdAt: `${addDays(today, -250)}T09:00`,
   });
 
+  // ---------- спеціалізації ----------
   const specs = [
     ['Терапевт', 'Первинна діагностика, лікування загальних захворювань, направлення до вузьких спеціалістів.'],
     ['Кардіолог', 'Діагностика та лікування захворювань серця і судин, ЕКГ, контроль тиску.'],
@@ -77,6 +80,7 @@ export async function seedDemoData(): Promise<void> {
   ].map(([name, description]) => specializations.create(name, description));
   const specId = (name: string) => specs.find((s) => s.name === name)!.id;
 
+  // ---------- лікарі ----------
   const weekdays = (days: number[], start: string, end: string): WorkingHours[] =>
     days.map((weekday) => ({ weekday, startTime: start, endTime: end }));
   const doctorSeeds = [
@@ -117,6 +121,7 @@ export async function seedDemoData(): Promise<void> {
     return { ...doctor, hours: d.hours };
   });
 
+  // ---------- пацієнти (база зростає з часом) ----------
   const patientList: { id: number; createdAt: string }[] = [];
   const demo = patients.create(
     {
@@ -153,6 +158,7 @@ export async function seedDemoData(): Promise<void> {
     patientList.push({ id: p.id, createdAt });
   }
 
+  // ---------- записи на прийом: 120 днів історії + 21 день наперед ----------
   const insert = db.connection.prepare(
     `INSERT INTO appointments (patient_id, doctor_id, starts_at, ends_at, status, reason, doctor_notes, cancel_reason,
                                reminder_sent, created_at, updated_at)
@@ -212,6 +218,7 @@ export async function seedDemoData(): Promise<void> {
     }
   });
 
+  // ---------- демонстрація повного конвеєра: запис через фасад + нагадування ----------
   const actor = { userId: demo.userId, role: 'PATIENT' as const };
   let booked = 0;
   for (let offset = 2; offset <= 14 && booked < 2; offset++) {
