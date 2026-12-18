@@ -50,6 +50,17 @@ describe('REST API', () => {
     assert.equal(res.body.error.code, 'VALIDATION');
   });
 
+  it('дата народження не може бути в майбутньому чи неіснуючою', async () => {
+    const valid = { email: 'new@test.ua', password: 'secret1', fullName: 'Новий Пацієнт', phone: '+380501112233' };
+    for (const birthDate of ['2999-01-01', '2001-02-30', '1899-12-31']) {
+      const res = await call('POST', '/api/auth/register', { ...valid, birthDate });
+      assert.equal(res.status, 400, birthDate);
+    }
+    const p1 = await login('p1@test.ua', 'secret1');
+    assert.equal((await call('PUT', '/api/me/profile', { birthDate: '2999-01-01' }, p1)).status, 400);
+    assert.equal((await call('PUT', '/api/me/profile', { birthDate: '2001-02-28' }, p1)).status, 200);
+  });
+
   it('вхід з неправильним паролем повертає 401', async () => {
     const res = await call('POST', '/api/auth/login', { email: 'p1@test.ua', password: 'wrong' });
     assert.equal(res.status, 401);

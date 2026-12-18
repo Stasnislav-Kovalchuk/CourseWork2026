@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/client';
 import type { Appointment, Doctor, Patient } from '../../api/types';
 import { SlotPicker, firstWorkingDate } from '../../components/SlotPicker';
+import { DatePicker } from '../../components/DatePicker';
 import { DataState, Modal, PageHeader, StatusBadge, useAsync, useToast } from '../../components/ui';
 import { STATUS_LABELS, addDays, formatDateShort, formatDateTime, formatTime, nowLocal, today } from '../../utils/format';
 
@@ -38,11 +39,11 @@ export function AdminAppointmentsPage() {
       <div className="filters card">
         <label className="field inline">
           <span>З</span>
-          <input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
+          <DatePicker value={filters.from} onChange={(v) => setFilters({ ...filters, from: v })} max={filters.to || undefined} clearable placeholder="Будь-яка" />
         </label>
         <label className="field inline">
           <span>По</span>
-          <input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
+          <DatePicker value={filters.to} onChange={(v) => setFilters({ ...filters, to: v })} min={filters.from || undefined} clearable placeholder="Будь-яка" />
         </label>
         <label className="field inline">
           <span>Лікар</span>

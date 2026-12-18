@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import type { NotifyPreference } from '../api/types';
 import { homeFor, useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/ui';
+import { DatePicker, todayDate } from '../components/DatePicker';
 
 const DEMO = [
   { label: 'Пацієнт', email: 'patient@medbook.ua', password: 'patient123' },
@@ -126,7 +127,7 @@ export function RegisterPage() {
           </label>
           <label className="field grow">
             <span>Дата народження</span>
-            <input type="date" value={form.birthDate} onChange={set('birthDate')} required />
+            <DatePicker value={form.birthDate} onChange={(v) => setForm((f) => ({ ...f, birthDate: v }))} required min="1900-01-01" max={todayDate()} startView="years" initialYear={1995} showToday={false} placeholder="Оберіть дату" />
           </label>
         </div>
         <label className="field">
