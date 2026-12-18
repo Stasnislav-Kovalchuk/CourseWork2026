@@ -70,7 +70,6 @@ export class Appointment {
     return this.props.startsAt < endsAt && startsAt < this.props.endsAt;
   }
 
-  // Дії, які виконує поточний стан
   confirm(): void {
     this.state.confirm(this);
   }
@@ -84,7 +83,6 @@ export class Appointment {
     this.state.cancel(this, reason);
   }
 
-  // Методи, якими користуються об'єкти стану
   transitionTo(next: AppointmentState): void {
     this.state = next;
     this.touch();

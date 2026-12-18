@@ -9,7 +9,7 @@ import { nowLocal } from '../shared/time';
 
 /** Що зберігається всередині JWT-токена. */
 export interface TokenPayload {
-  sub: number; // id користувача
+  sub: number;
   role: Role;
 }
 

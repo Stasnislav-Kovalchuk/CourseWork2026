@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { Appointment, NotificationItem, Patient } from '../../api/types';
 import { DataState, Modal, PageHeader, StatusBadge, useAsync, useToast } from '../../components/ui';
+import { DatePicker, todayDate } from '../../components/DatePicker';
 import { NOTIFY_LABELS, formatDate, formatDateTime, formatTime, formatWeekday, nowLocal } from '../../utils/format';
 
-// ---------------------------------------------------------------- Мої записи
 export function MyAppointmentsPage() {
   const toast = useToast();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -103,7 +103,6 @@ export function MyAppointmentsPage() {
   );
 }
 
-// ---------------------------------------------------------------- Профіль
 export function ProfilePage() {
   const toast = useToast();
   const profile = useAsync(() => api.get<Patient>('/me/profile'), []);
@@ -148,7 +147,7 @@ export function ProfilePage() {
                 </label>
                 <label className="field grow">
                   <span>Дата народження</span>
-                  <input name="birthDate" type="date" defaultValue={profile.data.birthDate} required />
+                  <DatePicker name="birthDate" defaultValue={profile.data.birthDate} required min="1900-01-01" max={todayDate()} startView="years" initialYear={1995} showToday={false} placeholder="Оберіть дату" />
                 </label>
               </div>
               <label className="field">
@@ -178,7 +177,6 @@ export function ProfilePage() {
   );
 }
 
-// ---------------------------------------------------------------- Сповіщення
 export function NotificationsPage() {
   const list = useAsync(() => api.get<NotificationItem[]>('/me/notifications'), []);
   return (

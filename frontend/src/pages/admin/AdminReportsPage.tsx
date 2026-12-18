@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/client';
 import type { ReportResult } from '../../api/types';
 import { DataState, PageHeader, StatCard, useAsync, useToast } from '../../components/ui';
+import { DatePicker } from '../../components/DatePicker';
 import { addDays, formatDateTime, today } from '../../utils/format';
 import { ReportChart } from './ReportChart';
 
@@ -48,11 +49,11 @@ export function AdminReportsPage() {
       <div className="filters card">
         <label className="field inline">
           <span>З</span>
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DatePicker value={from} onChange={setFrom} max={to} />
         </label>
         <label className="field inline">
           <span>По</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DatePicker value={to} onChange={setTo} min={from} />
         </label>
         <div className="chips">
           <button className="chip" onClick={() => preset(7)}>7 днів</button>

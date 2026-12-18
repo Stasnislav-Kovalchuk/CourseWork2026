@@ -12,7 +12,6 @@ import {
   weekdayOf,
 } from '../../shared/time';
 
-/** Запит на запис до лікаря. */
 export interface BookingRequest {
   patientId: number;
   doctorId: number;
