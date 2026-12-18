@@ -26,7 +26,6 @@ export interface DomainEvent {
   occurredAt: string;
 }
 
-/** Інтерфейс спостерігача. */
 export interface EventObserver {
   readonly name: string;
   update(event: DomainEvent): void | Promise<void>;
@@ -59,7 +58,6 @@ export class EventBus {
    * Повідомити всіх підписників. Помилка одного з них не зупиняє інших
    * і не скасовує вже збережену операцію.
    */
-  /** Прибрати всіх підписників. */
   clear(): void {
     this.observers.clear();
   }
