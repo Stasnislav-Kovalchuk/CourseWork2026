@@ -27,6 +27,7 @@ import { ReportFactory } from './services/reports/ReportFactory';
 export function createContainer(db: Database = Database.getInstance()) {
   const events = EventBus.getInstance();
 
+  // Репозиторії
   const users = new SqliteUserRepository(db);
   const patients = new SqlitePatientRepository(db, users);
   const doctors = new SqliteDoctorRepository(db, users);

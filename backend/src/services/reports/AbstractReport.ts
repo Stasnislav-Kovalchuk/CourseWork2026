@@ -51,11 +51,13 @@ export abstract class AbstractReport<TRaw> {
     };
   }
 
+  // Кроки, які реалізують підкласи
   protected abstract title(params: ReportParams): string;
   protected abstract columns(): ReportColumn[];
   protected abstract fetch(params: ReportParams): TRaw[];
   protected abstract aggregate(raw: TRaw[], params: ReportParams): ReportRow[];
 
+  // Hook-методи з типовою поведінкою
   /** Типовий період: останні 30 днів. */
   protected normalize(input: Partial<ReportParams>): ReportParams {
     const today = toDateString(new Date());

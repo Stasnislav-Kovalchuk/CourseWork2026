@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { AppointmentStatus } from '../api/types';
 import { STATUS_LABELS } from '../utils/format';
 
+// ---------------------------------------------------------------- Toast
 type ToastKind = 'success' | 'error' | 'info';
 interface ToastItem {
   id: number;
@@ -32,6 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 export const useToast = () => useContext(ToastContext);
 
+// ---------------------------------------------------------------- Async data hook
 export function useAsync<T>(loader: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,10 +49,12 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[]) {
     return () => {
       alive = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, version]);
   return { data, error, loading, reload: () => setVersion((v) => v + 1), setData };
 }
 
+// ---------------------------------------------------------------- Small components
 export const StatusBadge = ({ status }: { status: AppointmentStatus }) => (
   <span className={`badge badge-${status.toLowerCase()}`}>{STATUS_LABELS[status]}</span>
 );
