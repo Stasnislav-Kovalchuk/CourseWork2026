@@ -17,7 +17,6 @@ function actionsFor(a: Appointment): Action[] {
 const ACTION_LABEL: Record<Action, string> = { confirm: 'Підтвердити', complete: 'Завершити', 'no-show': 'Неявка' };
 const ACTION_DONE: Record<Action, string> = { confirm: 'Запис підтверджено', complete: 'Прийом завершено', 'no-show': 'Відмічено неявку' };
 
-// ---------------------------------------------------------------- Розклад
 export function DoctorSchedulePage() {
   const toast = useToast();
   const [date, setDate] = useState(today());
@@ -168,7 +167,6 @@ export function DoctorSchedulePage() {
   );
 }
 
-// ---------------------------------------------------------------- Історія пацієнта (модальне вікно)
 function PatientHistoryModal({ patientId, onClose }: { patientId: number; onClose(): void }) {
   const data = useAsync(
     () => api.get<{ patient: Patient; appointments: Appointment[] }>(`/me/doctor/patients/${patientId}/history`),
@@ -221,7 +219,6 @@ function PatientHistoryModal({ patientId, onClose }: { patientId: number; onClos
   );
 }
 
-// ---------------------------------------------------------------- Історія прийомів лікаря
 export function DoctorHistoryPage() {
   const [from, setFrom] = useState(addDays(today(), -30));
   const [to, setTo] = useState(today());

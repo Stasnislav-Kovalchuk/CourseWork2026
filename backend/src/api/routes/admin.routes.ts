@@ -32,7 +32,6 @@ export function adminRoutes(c: Container): Router {
     res.json(dashboard.getStats());
   });
 
-  // Спеціалізації
   router.post('/specializations', (req, res) => {
     const body = parse(specializationSchema, req.body);
     res.status(201).json(clinicAdmin.createSpecialization(body.name, body.description));
@@ -43,7 +42,6 @@ export function adminRoutes(c: Container): Router {
     res.json(clinicAdmin.updateSpecialization(idParam(req), body.name, body.description));
   });
 
-  // Лікарі та графік
   router.get('/doctors', (_req, res) => {
     const all = doctors.findAll({ includeInactive: true });
     res.json(all.map((d) => ({ ...d, workingHours: doctors.getWorkingHours(d.id) })));
@@ -66,7 +64,6 @@ export function adminRoutes(c: Container): Router {
     res.json(clinicAdmin.setSchedule(idParam(req), parse(workingHoursSchema, req.body)));
   });
 
-  // Пацієнти
   router.get('/patients', (_req, res) => {
     res.json(patients.findAll());
   });
@@ -78,7 +75,6 @@ export function adminRoutes(c: Container): Router {
     res.json(patients.findById(id));
   });
 
-  // Сповіщення, нагадування, журнал дій
   router.get('/notifications', (_req, res) => {
     res.json(notifications.findRecent(200));
   });

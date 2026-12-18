@@ -6,7 +6,6 @@ import { DataState, Modal, PageHeader, StatusBadge, useAsync, useToast } from '.
 import { DatePicker, todayDate } from '../../components/DatePicker';
 import { NOTIFY_LABELS, formatDate, formatDateTime, formatTime, formatWeekday, nowLocal } from '../../utils/format';
 
-// ---------------------------------------------------------------- Мої записи
 export function MyAppointmentsPage() {
   const toast = useToast();
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -104,7 +103,6 @@ export function MyAppointmentsPage() {
   );
 }
 
-// ---------------------------------------------------------------- Профіль
 export function ProfilePage() {
   const toast = useToast();
   const profile = useAsync(() => api.get<Patient>('/me/profile'), []);
@@ -179,7 +177,6 @@ export function ProfilePage() {
   );
 }
 
-// ---------------------------------------------------------------- Сповіщення
 export function NotificationsPage() {
   const list = useAsync(() => api.get<NotificationItem[]>('/me/notifications'), []);
   return (
