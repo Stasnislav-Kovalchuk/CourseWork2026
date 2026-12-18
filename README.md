@@ -308,7 +308,7 @@ curl -s localhost:4000/api/appointments -H "Authorization: Bearer $TOKEN" \
 
 ```bash
 cd backend
-npm test          # 28 тестів
+npm test          # 29 тестів
 npm run typecheck # перевірка типів разом з тестами
 ```
 
@@ -320,7 +320,7 @@ npm run typecheck # перевірка типів разом з тестами
 | `booking.test.ts` | Facade + Chain of Responsibility: слоти, зайнятий час, правила сітки й графіка, денний ліміт, права доступу, деактивація лікаря |
 | `notifications.test.ts` | Adapter SMS-шлюзу, Retry- і Persisting-декоратори, Observer надсилає по одному листу |
 | `reports.test.ts` | Strategy групування (дні, місяці через Новий рік), Template Method, розрахунок завантаженості |
-| `api.test.ts` | REST API наскрізно: каталог, реєстрація, вхід, запис, доступ до адмінки й до історії пацієнтів |
+| `api.test.ts` | REST API наскрізно: каталог, реєстрація (зокрема перевірка дати народження), вхід, запис, доступ до адмінки й до історії пацієнтів |
 
 ## Налаштування (.env)
 
@@ -390,7 +390,7 @@ CourseWork2026/
 │       │   ├── booking/         # BookingFacade, SlotService, ланцюжок валідаторів
 │       │   ├── reports/         # Template Method, Strategy, ReportFactory
 │       │   └── ...              # Auth, ClinicAdmin, Reminder, Notification, Dashboard, observers
-│       ├── tests/               # 28 тестів node:test
+│       ├── tests/               # 29 тестів node:test
 │       ├── container.ts         # Composition Root
 │       ├── app.ts               # Express-застосунок
 │       └── index.ts             # точка входу
