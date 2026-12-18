@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { toDateString } from '../shared/time';
 
 /** Схеми перевірки вхідних даних REST API (бібліотека zod). */
 
@@ -8,6 +9,13 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'очікується
 const phone = z.string().trim().regex(/^\+?[\d\s()-]{10,20}$/, 'некоректний номер телефону');
 const email = z.email('некоректний e-mail');
 const password = z.string().min(6, 'пароль має містити щонайменше 6 символів');
+/** Дата народження: існуюча календарна дата, не раніше 1900 року і не в майбутньому. */
+const birthDate = date.refine((value) => {
+  const [y, m, d] = value.split('-').map(Number);
+  const parsed = new Date(y, m - 1, d);
+  const exists = parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d;
+  return exists && value >= '1900-01-01' && value <= toDateString(new Date());
+}, 'некоректна дата народження');
 const notifyPreference = z.enum(['EMAIL', 'SMS', 'BOTH']);
 
 export const registerSchema = z.object({
@@ -15,14 +23,14 @@ export const registerSchema = z.object({
   password,
   fullName: z.string().trim().min(3, 'вкажіть ПІБ'),
   phone,
-  birthDate: date,
+  birthDate,
   notifyPreference: notifyPreference.optional(),
 });
 
 export const profileSchema = z.object({
   fullName: z.string().trim().min(3, 'вкажіть ПІБ').optional(),
   phone: phone.optional(),
-  birthDate: date.optional(),
+  birthDate: birthDate.optional(),
   notifyPreference: notifyPreference.optional(),
 });
 

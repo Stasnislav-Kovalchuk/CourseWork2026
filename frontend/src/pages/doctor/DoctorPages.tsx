@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/client';
 import type { Appointment, AppointmentStatus, Doctor, Patient } from '../../api/types';
 import { DataState, Modal, PageHeader, StatCard, StatusBadge, useAsync, useToast } from '../../components/ui';
+import { DatePicker } from '../../components/DatePicker';
 import { STATUS_LABELS, addDays, formatDate, formatDateShort, formatTime, formatWeekday, nowLocal, today } from '../../utils/format';
 
 type Action = 'confirm' | 'complete' | 'no-show';
@@ -63,7 +64,7 @@ export function DoctorSchedulePage() {
             <button className="btn btn-ghost btn-sm" onClick={() => setDate(addDays(date, -1))}>
               ←
             </button>
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+            <DatePicker value={date} onChange={(v) => v && setDate(v)} showToday={false} />
             <button className="btn btn-ghost btn-sm" onClick={() => setDate(addDays(date, 1))}>
               →
             </button>
@@ -238,11 +239,11 @@ export function DoctorHistoryPage() {
       <div className="filters card">
         <label className="field inline">
           <span>З</span>
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DatePicker value={from} onChange={setFrom} max={to || undefined} clearable placeholder="Будь-яка" />
         </label>
         <label className="field inline">
           <span>По</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DatePicker value={to} onChange={setTo} min={from || undefined} clearable placeholder="Будь-яка" />
         </label>
         <label className="field inline">
           <span>Статус</span>

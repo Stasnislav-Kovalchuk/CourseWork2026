@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../../api/client';
 import type { Patient } from '../../api/types';
 import { DataState, Modal, PageHeader, useAsync, useToast } from '../../components/ui';
+import { DatePicker, todayDate } from '../../components/DatePicker';
 import { NOTIFY_LABELS, formatDateShort } from '../../utils/format';
 
 export function AdminPatientsPage() {
@@ -95,7 +96,7 @@ export function AdminPatientsPage() {
               </label>
               <label className="field grow">
                 <span>Дата народження</span>
-                <input type="date" name="birthDate" defaultValue={editing.birthDate} required />
+                <DatePicker name="birthDate" defaultValue={editing.birthDate} required min="1900-01-01" max={todayDate()} startView="years" initialYear={1995} showToday={false} placeholder="Оберіть дату" />
               </label>
             </div>
             <label className="field">
